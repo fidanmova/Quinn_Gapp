@@ -1,0 +1,6 @@
+.next
+node_modules
+public
+package-lock.json
+src/sanity/types.ts
+src/sanity/extract.json
