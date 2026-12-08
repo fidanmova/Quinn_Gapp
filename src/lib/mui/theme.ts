@@ -14,14 +14,22 @@ const elevation = [
   'none',
   shadows.xs,
   shadows.sm,
-  shadows.md,
-  shadows.lg,
-  ...Array<string>(20).fill(shadows.xl),
+  ...Array<string>(22).fill(shadows.md),
 ] as Shadows;
+
+const label = {
+  fontFamily: fontFamily.sans,
+  fontSize: '0.875rem',
+  fontWeight: 700,
+  lineHeight: 1.5,
+  letterSpacing: '0.04em',
+  textTransform: 'uppercase',
+} as const;
 
 export const theme = createTheme({
   cssVariables: {
-    // `.light` / `.dark` on <html>; matches Tailwind's `dark:` variant in globals.css.
+    // `.light` / `.dark` classes scope a color scheme to any subtree (see `Section`);
+    // matches Tailwind's `dark:` variant in globals.css.
     colorSchemeSelector: 'class',
   },
   colorSchemes: {
@@ -30,36 +38,38 @@ export const theme = createTheme({
   },
   breakpoints: { values: breakpoints },
   spacing: spacingUnit,
-  shape: { borderRadius: radius.md },
+  shape: { borderRadius: radius.none },
   shadows: elevation,
   typography: {
     fontFamily: fontFamily.sans,
     h1: {
-      fontSize: 'clamp(2.5rem, 1.75rem + 3vw, 4.5rem)',
+      fontFamily: fontFamily.serif,
+      fontSize: 'clamp(2.5rem, 1.6rem + 3vw, 4.25rem)',
       fontWeight: 600,
-      lineHeight: 1.05,
-      letterSpacing: '-0.035em',
-    },
-    h2: {
-      fontSize: 'clamp(2rem, 1.5rem + 2vw, 3.25rem)',
-      fontWeight: 600,
-      lineHeight: 1.1,
-      letterSpacing: '-0.03em',
-    },
-    h3: {
-      fontSize: 'clamp(1.5rem, 1.25rem + 1vw, 2.25rem)',
-      fontWeight: 600,
-      lineHeight: 1.2,
+      lineHeight: 1,
       letterSpacing: '-0.02em',
     },
-    h4: { fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.3, letterSpacing: '-0.015em' },
-    h5: { fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.4 },
-    h6: { fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.4 },
-    subtitle1: { fontSize: '1.125rem', lineHeight: 1.6 },
-    body1: { fontSize: '1rem', lineHeight: 1.65 },
-    body2: { fontSize: '0.875rem', lineHeight: 1.6 },
-    button: { textTransform: 'none', fontWeight: 500, letterSpacing: 0 },
-    overline: { fontWeight: 600, letterSpacing: '0.12em' },
+    h2: {
+      fontFamily: fontFamily.serif,
+      fontSize: 'clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem)',
+      fontWeight: 600,
+      lineHeight: 1,
+      letterSpacing: '-0.015em',
+    },
+    h3: {
+      fontFamily: fontFamily.serif,
+      fontSize: 'clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem)',
+      fontWeight: 400,
+      lineHeight: 1.08,
+    },
+    h4: { fontFamily: fontFamily.serif, fontSize: '1.5rem', fontWeight: 500, lineHeight: 1.15 },
+    h5: { fontFamily: fontFamily.serif, fontSize: '1.25rem', fontWeight: 500, lineHeight: 1.2 },
+    h6: { fontFamily: fontFamily.serif, fontSize: '1.0625rem', fontWeight: 500, lineHeight: 1.3 },
+    subtitle1: { fontSize: '1.125rem', lineHeight: 1.55 },
+    body1: { fontSize: '1rem', lineHeight: 1.55 },
+    body2: { fontSize: '0.875rem', lineHeight: 1.5 },
+    button: label,
+    overline: label,
   },
   components: {
     MuiButtonBase: {
@@ -68,25 +78,44 @@ export const theme = createTheme({
       defaultProps: { disableRipple: true, LinkComponent: NextLink },
     },
     MuiButton: {
-      defaultProps: { disableElevation: true },
+      defaultProps: { disableElevation: true, variant: 'outlined' },
       styleOverrides: {
         root: ({ theme }) => ({
-          borderRadius: radius.md,
-          transition: theme.transitions.create([
-            'background-color',
-            'border-color',
-            'color',
-            'box-shadow',
-          ]),
+          borderRadius: radius.none,
+          padding: '11px 24px',
+          minHeight: 48,
+          transition: theme.transitions.create(['background-color', 'border-color', 'color']),
           '&.Mui-focusVisible': {
             outline: `2px solid ${theme.vars.palette.secondary.main}`,
-            outlineOffset: 2,
+            outlineOffset: 3,
+          },
+        }),
+        outlined: ({ theme }) => ({
+          borderColor: theme.vars.palette.secondary.main,
+          color: theme.vars.palette.text.primary,
+          '&:hover': {
+            backgroundColor: theme.vars.palette.secondary.main,
+            borderColor: theme.vars.palette.secondary.main,
+            color: theme.vars.palette.secondary.contrastText,
           },
         }),
       },
     },
     MuiPaper: {
       defaultProps: { elevation: 0 },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: ({ theme }) => ({ color: theme.vars.palette.text.secondary }),
+      },
+    },
+    MuiInput: {
+      styleOverrides: {
+        underline: ({ theme }) => ({
+          '&::before': { borderBottomColor: theme.vars.palette.text.primary },
+          '&::after': { borderBottomColor: theme.vars.palette.secondary.main },
+        }),
+      },
     },
   },
 });

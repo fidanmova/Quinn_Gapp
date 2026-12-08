@@ -7,14 +7,14 @@
 
 @import 'tailwindcss';
 
-/* Match MUI's `colorSchemeSelector: 'class'` (.dark on <html>). */
+/* Match MUI's `colorSchemeSelector: 'class'` (.dark on any ancestor). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Design system → Tailwind.
  * Colors reference the CSS variables MUI generates from `src/config/design-tokens.ts`,
- * so there is one source of truth for both systems. Tailwind's default color
- * palette is removed to keep UI on the design system.
+ * so they flip automatically inside `.dark` / `.light` section tones. Tailwind's
+ * default palette is removed to keep UI on the design system.
  */
 @theme inline {
   --color-*: initial;
@@ -23,19 +23,18 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  /* Tone-independent brand colors */
+  --color-ink: #111111;
+  --color-paper: #ffffff;
+  --color-stone: #f2f1ed;
+  --color-accent: var(--mui-palette-secondary-main);
+
+  /* Tone-aware semantic colors */
   --color-primary: var(--mui-palette-primary-main);
-  --color-primary-light: var(--mui-palette-primary-light);
-  --color-primary-dark: var(--mui-palette-primary-dark);
   --color-primary-contrast: var(--mui-palette-primary-contrastText);
   --color-secondary: var(--mui-palette-secondary-main);
-  --color-secondary-light: var(--mui-palette-secondary-light);
-  --color-secondary-dark: var(--mui-palette-secondary-dark);
-  --color-secondary-contrast: var(--mui-palette-secondary-contrastText);
   --color-error: var(--mui-palette-error-main);
-  --color-warning: var(--mui-palette-warning-main);
-  --color-info: var(--mui-palette-info-main);
   --color-success: var(--mui-palette-success-main);
-
   --color-background: var(--mui-palette-background-default);
   --color-surface: var(--mui-palette-background-paper);
   --color-foreground: var(--mui-palette-text-primary);
@@ -43,19 +42,12 @@
   --color-disabled: var(--mui-palette-text-disabled);
   --color-divider: var(--mui-palette-divider);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-
-  --shadow-xs: var(--mui-shadows-1);
-  --shadow-sm: var(--mui-shadows-2);
-  --shadow-md: var(--mui-shadows-3);
-  --shadow-lg: var(--mui-shadows-4);
-  --shadow-xl: var(--mui-shadows-5);
+  --radius-sm: 2px;
+  --radius-md: 4px;
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -63,48 +55,197 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Must match `breakpoints` in design-tokens.ts (and therefore MUI). */
+/*
+ * Breakpoints (must match `breakpoints` in design-tokens.ts) and the editorial
+ * type scale. Sizes are fluid between mobile and desktop; each has a paired line-height.
+ */
 @theme {
   --breakpoint-sm: 600px;
   --breakpoint-md: 900px;
   --breakpoint-lg: 1200px;
   --breakpoint-xl: 1536px;
   --breakpoint-2xl: 1920px;
+
+  /* Section headlines — serif, semibold */
+  --text-headline: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.015em;
+  /* Closing CTAs and the statement band */
+  --text-headline-lg: clamp(2.5rem, 1.5rem + 3.4vw, 4.5rem);
+  --text-headline-lg--line-height: 1;
+  --text-headline-lg--letter-spacing: -0.02em;
+  /* Card and article titles — serif, regular */
+  --text-title: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
+  --text-title--line-height: 1.08;
+  --text-title-sm: clamp(1.25rem, 1.12rem + 0.45vw, 1.5rem);
+  --text-title-sm--line-height: 1.15;
+  /* Testimonials */
+  --text-quote: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
+  --text-quote--line-height: 1.12;
+  /* Statistics numerals */
+  --text-stat: clamp(4.5rem, 1rem + 6.5vw, 8.5rem);
+  --text-stat--line-height: 0.9;
+  --text-stat--letter-spacing: -0.03em;
+  /* Body copy */
+  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  --text-body: clamp(1rem, 0.96rem + 0.15vw, 1.125rem);
+  --text-body--line-height: 1.55;
 }
 
-/* Page-width container used by layout components. */
-@utility container-page {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 1280px;
-  padding-inline: 1rem;
+/*
+ * Hero display type: condensed (Archivo `wdth` 62), uppercase, near-solid leading.
+ * Sized in viewport units so the headline always spans the frame.
+ */
+@utility text-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' 62;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(4.25rem, 24vw, 7rem);
+  line-height: 0.82;
+  letter-spacing: -0.01em;
 
   @variant sm {
-    padding-inline: 1.5rem;
+    font-size: 19vw;
   }
 
   @variant lg {
-    padding-inline: 2rem;
+    font-size: min(14.6vw, 17rem);
   }
 }
 
+/* Uppercase label used for eyebrows, navigation and buttons. */
+@utility text-label {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Page frame: 1440px max, 20 / 40 / 80px gutters. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1.25rem;
+
+  @variant md {
+    padding-inline: 2.5rem;
+  }
+
+  @variant lg {
+    padding-inline: 5rem;
+  }
+}
+
+/* Vertical rhythm between sections: 96 / 128 / 160px. */
+@utility section-y {
+  padding-block: 6rem;
+
+  @variant md {
+    padding-block: 8rem;
+  }
+
+  @variant lg {
+    padding-block: 10rem;
+  }
+}
+
+/* 12-column editorial grid. */
+@utility grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.25rem;
+
+  @variant md {
+    column-gap: 2rem;
+  }
+}
+
+/*
+ * On-load reveals (hero) run on CSS keyframes, not Motion, so they start at
+ * first paint without waiting for hydration. `--reveal-delay` staggers them.
+ * The reduced-motion rule below makes them complete instantly.
+ */
+@keyframes reveal-rise {
+  from {
+    transform: translateY(var(--reveal-from, 140%));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-reveal-fade {
+  animation: reveal-fade 0.9s var(--ease-out) var(--reveal-delay, 0s) both;
+}
+
+@utility animate-reveal-rise {
+  animation: reveal-rise 1.2s var(--ease-out) var(--reveal-delay, 0s) both;
+}
+
+@utility animate-reveal-sweep {
+  animation: reveal-rise 1.2s var(--ease-in-out) var(--reveal-delay, 0s) both;
+}
+
+@utility animate-reveal-settle {
+  animation: reveal-settle 1.8s var(--ease-out) var(--reveal-delay, 0s) both;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-sans text-body text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-accent text-ink;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-secondary;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }

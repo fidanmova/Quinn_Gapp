@@ -4,35 +4,48 @@
  * Colors are consumed by the MUI theme (`src/lib/mui/theme.ts`), which emits
  * them as CSS variables (`--mui-palette-*`). Tailwind maps those variables to
  * utilities in `src/app/globals.css`, so both systems always resolve to the
- * same values, in light and dark mode.
+ * same values.
  *
- * Static values Tailwind needs at build time — breakpoints, radii, font stacks
- * and easing curves — are mirrored by hand in the `@theme` blocks of
- * `globals.css`. Keep both in sync when changing them.
+ * Light and dark are *section tones*, not a site-wide preference: any element
+ * with the `light` or `dark` class re-scopes every color token beneath it
+ * (see `Section`). The site defaults to light.
+ *
+ * Static values Tailwind needs at build time — breakpoints, font stacks, the
+ * type scale and easing curves — are mirrored by hand in the `@theme` blocks
+ * of `globals.css`. Keep both in sync when changing them.
  */
+
+/** Tone-independent brand colors. */
+export const brand = {
+  ink: '#111111',
+  paper: '#FFFFFF',
+  stone: '#F2F1ED',
+  /** Signature accent. Text on it must be `ink` (5.6:1); never white. */
+  accent: '#FF4A1C',
+} as const;
 
 export const palette = {
   light: {
-    primary: { main: '#18181B', light: '#3F3F46', dark: '#09090B', contrastText: '#FAFAFA' },
-    secondary: { main: '#4F46E5', light: '#6366F1', dark: '#4338CA', contrastText: '#FFFFFF' },
-    error: { main: '#DC2626', light: '#EF4444', dark: '#B91C1C', contrastText: '#FFFFFF' },
-    warning: { main: '#D97706', light: '#F59E0B', dark: '#B45309', contrastText: '#FFFFFF' },
-    info: { main: '#2563EB', light: '#3B82F6', dark: '#1D4ED8', contrastText: '#FFFFFF' },
-    success: { main: '#16A34A', light: '#22C55E', dark: '#15803D', contrastText: '#FFFFFF' },
-    background: { default: '#FAFAF9', paper: '#FFFFFF' },
-    text: { primary: '#18181B', secondary: '#52525B', disabled: '#A1A1AA' },
-    divider: '#E4E4E7',
+    primary: { main: brand.ink, light: '#2B2B2B', dark: '#000000', contrastText: brand.paper },
+    secondary: { main: brand.accent, light: '#FF6E47', dark: '#E03A0E', contrastText: brand.ink },
+    error: { main: '#C62828', light: '#E05252', dark: '#9F1D1D', contrastText: brand.paper },
+    warning: { main: '#B45309', light: '#D97706', dark: '#92400E', contrastText: brand.paper },
+    info: { main: '#1D4ED8', light: '#3B6EF0', dark: '#1E3A8A', contrastText: brand.paper },
+    success: { main: '#15803D', light: '#22A04F', dark: '#166534', contrastText: brand.paper },
+    background: { default: brand.paper, paper: brand.stone },
+    text: { primary: brand.ink, secondary: '#5C5C58', disabled: '#A3A39E' },
+    divider: '#D9D7D0',
   },
   dark: {
-    primary: { main: '#FAFAFA', light: '#FFFFFF', dark: '#D4D4D8', contrastText: '#09090B' },
-    secondary: { main: '#818CF8', light: '#A5B4FC', dark: '#6366F1', contrastText: '#09090B' },
-    error: { main: '#F87171', light: '#FCA5A5', dark: '#EF4444', contrastText: '#09090B' },
-    warning: { main: '#FBBF24', light: '#FCD34D', dark: '#F59E0B', contrastText: '#09090B' },
-    info: { main: '#60A5FA', light: '#93C5FD', dark: '#3B82F6', contrastText: '#09090B' },
-    success: { main: '#4ADE80', light: '#86EFAC', dark: '#22C55E', contrastText: '#09090B' },
-    background: { default: '#09090B', paper: '#131316' },
-    text: { primary: '#FAFAFA', secondary: '#A1A1AA', disabled: '#52525B' },
-    divider: '#27272A',
+    primary: { main: brand.paper, light: '#FFFFFF', dark: '#E5E5E5', contrastText: brand.ink },
+    secondary: { main: brand.accent, light: '#FF6E47', dark: '#E03A0E', contrastText: brand.ink },
+    error: { main: '#F87171', light: '#FCA5A5', dark: '#EF4444', contrastText: brand.ink },
+    warning: { main: '#FBBF24', light: '#FCD34D', dark: '#F59E0B', contrastText: brand.ink },
+    info: { main: '#7AA2FF', light: '#A5C0FF', dark: '#4F7FF0', contrastText: brand.ink },
+    success: { main: '#4ADE80', light: '#86EFAC', dark: '#22C55E', contrastText: brand.ink },
+    background: { default: brand.ink, paper: '#1A1A1A' },
+    text: { primary: brand.paper, secondary: '#A3A3A0', disabled: '#5C5C58' },
+    divider: '#343432',
   },
 } as const;
 
@@ -48,27 +61,31 @@ export const breakpoints = {
 /** Base unit for MUI `theme.spacing()` (8px). Tailwind spacing uses 4px steps; both stay on a 4px grid. */
 export const spacingUnit = 8;
 
-/** Border radii in px. Exposed to Tailwind as `rounded-sm|md|lg|xl`. */
+/**
+ * Corner radii in px. The visual language is square: UI elements, images and
+ * buttons use `none`. Small radii exist only for incidental details (focus rings, chips).
+ */
 export const radius = {
-  sm: 6,
-  md: 10,
-  lg: 16,
-  xl: 24,
+  none: 0,
+  sm: 2,
+  md: 4,
 } as const;
 
-/** Soft, layered elevation scale. Exposed to Tailwind as `shadow-xs…xl` and used for MUI elevations 1–5+. */
+/** Elevation is deliberately flat; hierarchy comes from tone and hairlines, not shadow. */
 export const shadows = {
-  xs: '0 1px 2px 0 rgb(9 9 11 / 0.05)',
-  sm: '0 1px 3px 0 rgb(9 9 11 / 0.08), 0 1px 2px -1px rgb(9 9 11 / 0.06)',
-  md: '0 4px 12px -2px rgb(9 9 11 / 0.08), 0 2px 4px -2px rgb(9 9 11 / 0.05)',
-  lg: '0 12px 32px -8px rgb(9 9 11 / 0.12), 0 4px 8px -4px rgb(9 9 11 / 0.06)',
-  xl: '0 24px 64px -16px rgb(9 9 11 / 0.18), 0 8px 16px -8px rgb(9 9 11 / 0.08)',
+  xs: '0 1px 2px 0 rgb(17 17 17 / 0.06)',
+  sm: '0 2px 8px -2px rgb(17 17 17 / 0.10)',
+  md: '0 8px 24px -8px rgb(17 17 17 / 0.14)',
 } as const;
 
 /** CSS variables set by `next/font` in the root layout. */
 export const fontFamily = {
-  sans: 'var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif',
-  mono: 'var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace',
+  /** Body copy, labels, navigation (DIN-like grotesque). */
+  sans: 'var(--font-barlow), ui-sans-serif, system-ui, sans-serif',
+  /** Headlines, titles, quotes, numerals (high-contrast serif). */
+  serif: 'var(--font-newsreader), ui-serif, Georgia, serif',
+  /** Hero display only (condensed grotesque, used with `wdth` 62). */
+  display: 'var(--font-archivo), ui-sans-serif, system-ui, sans-serif',
 } as const;
 
 /**
@@ -77,10 +94,10 @@ export const fontFamily = {
  */
 export const motion = {
   duration: {
-    fast: 0.15,
-    base: 0.3,
-    slow: 0.6,
-    slower: 0.9,
+    fast: 0.2,
+    base: 0.5,
+    slow: 0.9,
+    slower: 1.2,
   },
   ease: {
     standard: [0.4, 0, 0.2, 1],
@@ -89,7 +106,7 @@ export const motion = {
     inOut: [0.65, 0, 0.35, 1],
   },
   /** Default travel distance (px) for entrance animations. */
-  distance: 24,
+  distance: 32,
   /** Default delay between staggered children (s). */
   stagger: 0.08,
 } as const;

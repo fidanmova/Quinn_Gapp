@@ -1,0 +1,196 @@
+import type { StaticImageData } from 'next/image';
+
+/**
+ * View models consumed by UI components. Sanity results (and the placeholder
+ * content used before the CMS is populated) are mapped to these shapes in
+ * `src/lib/content`, so components never depend on CMS query shapes.
+ */
+
+export type Media = {
+  /** Local static import or an absolute Sanity CDN URL. */
+  src: string | StaticImageData;
+  alt: string;
+  /** Low-quality placeholder (Sanity LQIP); static imports generate their own. */
+  blurDataURL?: string;
+  /** CSS `object-position`, derived from the Sanity hotspot. */
+  objectPosition?: string;
+};
+
+export type Link = {
+  label: string;
+  href: string;
+};
+
+/**
+ * One entry in a navigation tree. With `children` it renders as a dropdown;
+ * without, as a plain link. Hidden items never reach the UI.
+ */
+export type NavItem = {
+  /** Stable Sanity `_key`, used as React key and for menu state. */
+  id: string;
+  label: string;
+  /** Optional on items with children (the label then only toggles the submenu). */
+  href?: string;
+  openInNewTab: boolean;
+  children: NavItem[];
+};
+
+/** Ordered top-level items; order is the order editors set in the Studio. */
+export type NavigationTree = NavItem[];
+
+export type SocialPlatform = 'linkedin' | 'instagram' | 'x' | 'vimeo' | 'youtube' | 'dribbble';
+
+export type SocialLink = {
+  platform: SocialPlatform;
+  url: string;
+};
+
+/** Derived from the exhibition dates relative to today. */
+export type ExhibitionStatus = 'current' | 'upcoming' | 'past';
+
+export type Exhibition = {
+  id: string;
+  title: string;
+  slug: string;
+  /** `/exhibition/<slug>` */
+  href: string;
+  venue?: string;
+  city?: string;
+  /** ISO dates (YYYY-MM-DD). */
+  startDate: string;
+  endDate?: string;
+  status: ExhibitionStatus;
+  excerpt?: string;
+  image: Media;
+};
+
+/** Inline image inside rich text, already resolved to the site's image model. */
+export type RichTextImage = { _type: 'richTextImage'; _key: string; media: Media };
+
+/**
+ * Rich text (Portable Text): text blocks as stored in Sanity, plus resolved
+ * inline images. Rendered by `RichText`.
+ */
+export type RichTextContent = ({ _type: string; _key: string } | RichTextImage)[];
+
+/** Exhibition page: card data plus the long-form content. */
+export type ExhibitionDetail = Exhibition & {
+  body: RichTextContent;
+  gallery: (Media & { id: string })[];
+};
+
+export type Service = {
+  id: string;
+  title: string;
+  summary: string;
+};
+
+export type Client = {
+  id: string;
+  name: string;
+  /** Monochrome logo; when absent, the name is set as a typographic wordmark. */
+  logo?: Media;
+};
+
+export type Testimonial = {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  image?: Media;
+};
+
+export type Statistic = {
+  value: number;
+  /** Appended after the animated number, e.g. "+" or "%". */
+  suffix?: string;
+  label: string;
+};
+
+export type Insight = {
+  id: string;
+  title: string;
+  category: string;
+  excerpt: string;
+  /** ISO date. */
+  publishedAt: string;
+  href: string;
+  image: Media;
+};
+
+export type SiteSettings = {
+  name: string;
+  description: string;
+  navigation: NavigationTree;
+  primaryCta?: Link;
+  footerNavigation: Link[];
+  legalLinks: Link[];
+  socialLinks: SocialLink[];
+  contact?: {
+    email: string;
+    phone?: string;
+    address?: string;
+  };
+  footerStatement?: string;
+  newsletter?: {
+    heading?: string;
+    text?: string;
+  };
+};
+
+/**
+ * Homepage composition. Only the hero is required; sections missing in the
+ * CMS fall back to placeholder content (see `getHomePage`).
+ */
+export type HomePage = {
+  hero: {
+    /** Display headline; `\n` separates lines on wide screens. */
+    headline: string;
+    eyebrow?: string;
+    intro?: string;
+    image: Media;
+  };
+  statement?: {
+    text: string;
+    cta?: Link;
+  };
+  /** Filled automatically from exhibition documents (featured first, then newest). */
+  exhibitions?: {
+    eyebrow?: string;
+    heading: string;
+    intro?: string;
+    lead: Exhibition;
+    items: Exhibition[];
+  };
+  services?: {
+    eyebrow?: string;
+    heading: string;
+    intro?: string;
+    image: Media;
+    items: Service[];
+    cta?: Link;
+  };
+  clients?: {
+    eyebrow?: string;
+    heading: string;
+    intro?: string;
+    items: Client[];
+  };
+  testimonials?: Testimonial[];
+  statistics?: {
+    eyebrow?: string;
+    heading: string;
+    items: Statistic[];
+  };
+  insights?: {
+    eyebrow?: string;
+    heading: string;
+    items: Insight[];
+    cta?: Link;
+  };
+  closing?: {
+    heading: string;
+    text?: string;
+    cta: Link;
+  }[];
+};

@@ -1,37 +1,40 @@
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-
-import { Reveal } from '@/components/animations/Reveal';
-import { siteConfig } from '@/config/site';
+import { ClosingCta } from '@/components/sections/ClosingCta';
+import { Clients } from '@/components/sections/Clients';
+import { Exhibitions } from '@/components/sections/Exhibitions';
+import { Hero } from '@/components/sections/Hero';
+import { Insights } from '@/components/sections/Insights';
+import { Services } from '@/components/sections/Services';
+import { Statement } from '@/components/sections/Statement';
+import { Statistics } from '@/components/sections/Statistics';
+import { Testimonials } from '@/components/sections/Testimonials';
+import { Section } from '@/components/ui/Section';
+import { getHomePage } from '@/lib/content/home';
 
 /**
- * Placeholder home page for the project foundation. It exercises Tailwind,
- * MUI, the design tokens and the animation system together. Replace it when
- * real pages are built.
+ * Homepage. Tone sequence: light → accent → dark → light → dark → stone → light,
+ * so each section reads as its own chapter. Sections without content are skipped.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const page = await getHomePage();
+  const hasTestimonials = Boolean(page.testimonials?.length);
+
   return (
-    <main className="container-page flex flex-1 flex-col justify-center py-24">
-      <Reveal staggerChildren className="flex max-w-2xl flex-col items-start gap-6">
-        <Reveal>
-          <Typography variant="overline" component="p" className="text-secondary">
-            Foundation ready
-          </Typography>
-        </Reveal>
-        <Reveal>
-          <Typography variant="h1">{siteConfig.name}</Typography>
-        </Reveal>
-        <Reveal>
-          <Typography variant="subtitle1" component="p" className="text-muted">
-            Next.js, Tailwind CSS, Material UI, Sanity, Motion and GSAP are configured.
-          </Typography>
-        </Reveal>
-        <Reveal className="flex flex-wrap gap-3">
-          <Button href="/studio" variant="contained" size="large">
-            Open Studio
-          </Button>
-        </Reveal>
-      </Reveal>
-    </main>
+    <>
+      <Hero hero={page.hero} />
+      {page.statement && <Statement statement={page.statement} />}
+      {page.exhibitions && <Exhibitions exhibitions={page.exhibitions} />}
+      {page.services && <Services services={page.services} />}
+      {(page.clients || hasTestimonials) && (
+        <Section tone="dark" className="space-y-28 section-y md:space-y-40">
+          {page.clients && <Clients clients={page.clients} />}
+          {page.testimonials && hasTestimonials && (
+            <Testimonials testimonials={page.testimonials} />
+          )}
+        </Section>
+      )}
+      {page.statistics && <Statistics statistics={page.statistics} />}
+      {page.insights && <Insights insights={page.insights} />}
+      {page.closing && <ClosingCta panels={page.closing} />}
+    </>
   );
 }

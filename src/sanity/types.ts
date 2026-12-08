@@ -15,6 +15,394 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: src/sanity/extract.json
+export type ClosingPanel = {
+  _type: 'closingPanel';
+  heading: string;
+  text?: string;
+  cta: Link;
+};
+
+export type Statistic = {
+  _type: 'statistic';
+  value: number;
+  suffix?: string;
+  label: string;
+};
+
+export type SocialLink = {
+  _type: 'socialLink';
+  platform: 'linkedin' | 'instagram' | 'x' | 'vimeo' | 'youtube' | 'dribbble';
+  url: string;
+};
+
+export type RichText = Array<
+  | {
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: 'span';
+        _key: string;
+      }>;
+      style?: 'normal' | 'h2' | 'h3' | 'blockquote';
+      listItem?: 'bullet' | 'number';
+      markDefs?: Array<{
+        href: string;
+        _type: 'link';
+        _key: string;
+      }>;
+      level?: number;
+      _type: 'block';
+      _key: string;
+    }
+  | ({
+      _key: string;
+    } & MediaImage)
+>;
+
+export type NavItem = {
+  _type: 'navItem';
+  label: string;
+  href?: string;
+  enabled?: boolean;
+  openInNewTab?: boolean;
+  children?: Array<
+    {
+      _key: string;
+    } & NavItem
+  >;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'sanity.imageAsset';
+};
+
+export type MediaImage = {
+  _type: 'mediaImage';
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt: string;
+};
+
+export type Link = {
+  _type: 'link';
+  label: string;
+  href: string;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset';
+};
+
+export type MediaItem = {
+  _id: string;
+  _type: 'mediaItem';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  category: 'Press' | 'Video' | 'Photography' | 'Download';
+  date?: string;
+  source?: string;
+  url?: string;
+  file?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: 'file';
+  };
+  image?: MediaImage;
+  excerpt?: string;
+};
+
+export type CloseUp = {
+  _id: string;
+  _type: 'closeUp';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  date?: string;
+  coverImage?: MediaImage;
+  excerpt?: string;
+  body?: RichText;
+  gallery?: Array<
+    {
+      _key: string;
+    } & MediaImage
+  >;
+};
+
+export type Documentary = {
+  _id: string;
+  _type: 'documentary';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  category: 'Film' | 'Documentary' | 'Interview';
+  releaseDate?: string;
+  videoUrl?: string;
+  coverImage?: MediaImage;
+  excerpt?: string;
+  body?: RichText;
+};
+
+export type Exhibition = {
+  _id: string;
+  _type: 'exhibition';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  venue?: string;
+  city?: string;
+  startDate: string;
+  endDate?: string;
+  coverImage: MediaImage;
+  excerpt?: string;
+  body?: RichText;
+  gallery?: Array<
+    {
+      _key: string;
+    } & MediaImage
+  >;
+  featured?: boolean;
+};
+
+export type Publication = {
+  _id: string;
+  _type: 'publication';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  category: 'Book' | 'Article' | 'Essay' | 'Interview';
+  publishedAt?: string;
+  publisher?: string;
+  coverImage?: MediaImage;
+  excerpt?: string;
+  body?: RichText;
+  externalUrl?: string;
+};
+
+export type Slug = {
+  _type: 'slug';
+  current: string;
+  source?: string;
+};
+
+export type Insight = {
+  _id: string;
+  _type: 'insight';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  category: 'Essay' | 'Research' | 'Process' | 'News' | 'Podcast';
+  excerpt: string;
+  publishedAt: string;
+  coverImage: MediaImage;
+};
+
+export type Testimonial = {
+  _id: string;
+  _type: 'testimonial';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  quote: string;
+  author: string;
+  role: string;
+  image?: MediaImage;
+};
+
+export type Client = {
+  _id: string;
+  _type: 'client';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  logo?: MediaImage;
+};
+
+export type Service = {
+  _id: string;
+  _type: 'service';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  summary: string;
+};
+
+export type SectionPage = {
+  _id: string;
+  _type: 'sectionPage';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  intro?: string;
+  heroImage?: MediaImage;
+  body?: RichText;
+  seoDescription?: string;
+};
+
+export type ServiceReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'service';
+};
+
+export type ClientReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'client';
+};
+
+export type TestimonialReference = {
+  _ref: string;
+  _type: 'reference';
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: 'testimonial';
+};
+
+export type HomePage = {
+  _id: string;
+  _type: 'homePage';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero: {
+    headline: string;
+    eyebrow?: string;
+    intro?: string;
+    image: MediaImage;
+  };
+  statement?: {
+    text: string;
+    cta?: Link;
+  };
+  services?: {
+    eyebrow?: string;
+    heading: string;
+    intro?: string;
+    image: MediaImage;
+    items?: Array<
+      {
+        _key: string;
+      } & ServiceReference
+    >;
+    cta?: Link;
+  };
+  clients?: {
+    eyebrow?: string;
+    heading: string;
+    intro?: string;
+    items?: Array<
+      {
+        _key: string;
+      } & ClientReference
+    >;
+  };
+  testimonials?: Array<
+    {
+      _key: string;
+    } & TestimonialReference
+  >;
+  statistics?: {
+    eyebrow?: string;
+    heading: string;
+    items?: Array<
+      {
+        _key: string;
+      } & Statistic
+    >;
+  };
+  insights?: {
+    eyebrow?: string;
+    heading: string;
+    cta?: Link;
+  };
+  closing?: Array<
+    {
+      _key: string;
+    } & ClosingPanel
+  >;
+};
+
+export type SanityImageCrop = {
+  _type: 'sanity.imageCrop';
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: 'sanity.imageHotspot';
+  x: number;
+  y: number;
+  height: number;
+  width: number;
+};
+
+export type SiteSettings = {
+  _id: string;
+  _type: 'siteSettings';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  description: string;
+  navigation?: Array<
+    {
+      _key: string;
+    } & NavItem
+  >;
+  primaryCta?: Link;
+  footerStatement?: string;
+  footerNavigation?: Array<
+    {
+      _key: string;
+    } & Link
+  >;
+  legalLinks?: Array<
+    {
+      _key: string;
+    } & Link
+  >;
+  socialLinks?: Array<
+    {
+      _key: string;
+    } & SocialLink
+  >;
+  contact?: {
+    email: string;
+    phone?: string;
+    address?: string;
+  };
+  newsletter?: {
+    heading?: string;
+    text?: string;
+  };
+};
+
 export type SanityImagePaletteSwatch = {
   _type: 'sanity.imagePaletteSwatch';
   background?: string;
@@ -51,22 +439,6 @@ export type SanityImageMetadata = {
   thumbHash?: string;
   hasAlpha?: boolean;
   isOpaque?: boolean;
-};
-
-export type SanityImageHotspot = {
-  _type: 'sanity.imageHotspot';
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
-export type SanityImageCrop = {
-  _type: 'sanity.imageCrop';
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
 };
 
 export type SanityFileAsset = {
@@ -128,21 +500,364 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: 'slug';
-  current: string;
-  source?: string;
-};
-
 export type AllSanitySchemaTypes =
+  | ClosingPanel
+  | Statistic
+  | SocialLink
+  | RichText
+  | NavItem
+  | SanityImageAssetReference
+  | MediaImage
+  | Link
+  | SanityFileAssetReference
+  | MediaItem
+  | CloseUp
+  | Documentary
+  | Exhibition
+  | Publication
+  | Slug
+  | Insight
+  | Testimonial
+  | Client
+  | Service
+  | SectionPage
+  | ServiceReference
+  | ClientReference
+  | TestimonialReference
+  | HomePage
+  | SanityImageCrop
+  | SanityImageHotspot
+  | SiteSettings
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
   | SanityImageMetadata
-  | SanityImageHotspot
-  | SanityImageCrop
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
-  | Geopoint
-  | Slug;
+  | Geopoint;
+
+// Source: src/sanity/queries/exhibitions.ts
+// Variable: EXHIBITION_QUERY
+// Query: *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt},  body[]{    ...,    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt }  },  "gallery": gallery[]{ _key, "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt }}
+export type EXHIBITION_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  venue: string | null;
+  city: string | null;
+  startDate: string;
+  endDate: string | null;
+  excerpt: string | null;
+  image: {
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+      } | null;
+    } | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string;
+  };
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: 'span';
+          _key: string;
+        }>;
+        style?: 'blockquote' | 'h2' | 'h3' | 'normal';
+        listItem?: 'bullet' | 'number';
+        markDefs?: Array<{
+          href: string;
+          _type: 'link';
+          _key: string;
+        }>;
+        level?: number;
+        _type: 'block';
+        _key: string;
+      }
+    | {
+        _key: string;
+        _type: 'mediaImage';
+        asset: {
+          _id: string;
+          url: string;
+          metadata: {
+            lqip: string | null;
+          } | null;
+        } | null;
+        media?: unknown;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string;
+      }
+  > | null;
+  gallery: Array<{
+    _key: string;
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+      } | null;
+    } | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string;
+  }> | null;
+} | null;
+
+// Source: src/sanity/queries/exhibitions.ts
+// Variable: EXHIBITION_SLUGS_QUERY
+// Query: *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(startDate desc).slug.current
+export type EXHIBITION_SLUGS_QUERY_RESULT = Array<string>;
+
+// Source: src/sanity/queries/home.ts
+// Variable: HOME_PAGE_QUERY
+// Query: *[_type == "homePage" && _id == "homePage"][0]{  hero { headline, eyebrow, intro, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  statement { text, "cta": cta{ label, href } },  services {    eyebrow,    heading,    intro,    "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt},    "items": items[]->{ _id, title, summary },    "cta": cta{ label, href }  },  clients {    eyebrow,    heading,    intro,    "items": items[]->{ _id, name, "logo": logo{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} }  },  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  statistics { eyebrow, heading, items[]{ value, suffix, label } },  insights { eyebrow, heading, "cta": cta{ label, href } },  closing[]{ heading, text, "cta": cta{ label, href } },  // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}},  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id,    title,    category,    excerpt,    publishedAt,    "slug": slug.current,    "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}  }}
+export type HOME_PAGE_QUERY_RESULT = {
+  hero: {
+    headline: string;
+    eyebrow: string | null;
+    intro: string | null;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string;
+    };
+  };
+  statement: {
+    text: string;
+    cta: {
+      label: string;
+      href: string;
+    } | null;
+  } | null;
+  services: {
+    eyebrow: string | null;
+    heading: string;
+    intro: string | null;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string;
+    };
+    items: Array<{
+      _id: string;
+      title: string;
+      summary: string;
+    }> | null;
+    cta: {
+      label: string;
+      href: string;
+    } | null;
+  } | null;
+  clients: {
+    eyebrow: string | null;
+    heading: string;
+    intro: string | null;
+    items: Array<{
+      _id: string;
+      name: string;
+      logo: {
+        asset: {
+          _id: string;
+          url: string;
+          metadata: {
+            lqip: string | null;
+          } | null;
+        } | null;
+        crop: SanityImageCrop | null;
+        hotspot: SanityImageHotspot | null;
+        alt: string;
+      } | null;
+    }> | null;
+  } | null;
+  testimonials: Array<{
+    _id: string;
+    quote: string;
+    author: string;
+    role: string;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string;
+    } | null;
+  }> | null;
+  statistics: {
+    eyebrow: string | null;
+    heading: string;
+    items: Array<{
+      value: number;
+      suffix: string | null;
+      label: string;
+    }> | null;
+  } | null;
+  insights: {
+    eyebrow: string | null;
+    heading: string;
+    cta: {
+      label: string;
+      href: string;
+    } | null;
+  } | null;
+  closing: Array<{
+    heading: string;
+    text: string | null;
+    cta: {
+      label: string;
+      href: string;
+    };
+  }> | null;
+  exhibitionSection:
+    | {
+        title: null;
+        intro: null;
+      }
+    | {
+        title: string;
+        intro: null;
+      }
+    | {
+        title: string | null;
+        intro: null;
+      }
+    | {
+        title: string;
+        intro: string | null;
+      }
+    | null;
+  exhibitions: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    venue: string | null;
+    city: string | null;
+    startDate: string;
+    endDate: string | null;
+    excerpt: string | null;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string;
+    };
+  }>;
+  latestInsights: Array<{
+    _id: string;
+    title: string;
+    category: 'Essay' | 'News' | 'Podcast' | 'Process' | 'Research';
+    excerpt: string;
+    publishedAt: string;
+    slug: string;
+    image: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string;
+    };
+  }>;
+} | null;
+
+// Source: src/sanity/queries/settings.ts
+// Variable: SITE_SETTINGS_QUERY
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  name,  description,  "navigation": navigation[enabled != false]{  _key, label, href, "openInNewTab": openInNewTab == true,  "children": children[enabled != false]{    _key, label, href, "openInNewTab": openInNewTab == true,    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }  }},  "primaryCta": primaryCta{ label, href },  "footerNavigation": footerNavigation[]{ label, href },  "legalLinks": legalLinks[]{ label, href },  "socialLinks": socialLinks[]{ platform, url },  contact { email, phone, address },  footerStatement,  newsletter { heading, text }}
+export type SITE_SETTINGS_QUERY_RESULT = {
+  name: string;
+  description: string;
+  navigation: Array<{
+    _key: string;
+    label: string;
+    href: string | null;
+    openInNewTab: boolean | false;
+    children: Array<{
+      _key: string;
+      label: string;
+      href: string | null;
+      openInNewTab: boolean | false;
+      children: Array<{
+        _key: string;
+        label: string;
+        href: string | null;
+        openInNewTab: boolean | false;
+      }> | null;
+    }> | null;
+  }> | null;
+  primaryCta: {
+    label: string;
+    href: string;
+  } | null;
+  footerNavigation: Array<{
+    label: string;
+    href: string;
+  }> | null;
+  legalLinks: Array<{
+    label: string;
+    href: string;
+  }> | null;
+  socialLinks: Array<{
+    platform: 'dribbble' | 'instagram' | 'linkedin' | 'vimeo' | 'x' | 'youtube';
+    url: string;
+  }> | null;
+  contact: {
+    email: string;
+    phone: string | null;
+    address: string | null;
+  } | null;
+  footerStatement: string | null;
+  newsletter: {
+    heading: string | null;
+    text: string | null;
+  } | null;
+} | null;
+
+// Query TypeMap
+declare global {
+  interface SanityQueries {
+    '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n},\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt }\n  },\n  "gallery": gallery[]{ _key, "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt }\n}': EXHIBITION_QUERY_RESULT;
+    '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(startDate desc).slug.current': EXHIBITION_SLUGS_QUERY_RESULT;
+    '*[_type == "homePage" && _id == "homePage"][0]{\n  hero { headline, eyebrow, intro, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  statement { text, "cta": cta{ label, href } },\n  services {\n    eyebrow,\n    heading,\n    intro,\n    "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n},\n    "items": items[]->{ _id, title, summary },\n    "cta": cta{ label, href }\n  },\n  clients {\n    eyebrow,\n    heading,\n    intro,\n    "items": items[]->{ _id, name, "logo": logo{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} }\n  },\n  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  statistics { eyebrow, heading, items[]{ value, suffix, label } },\n  insights { eyebrow, heading, "cta": cta{ label, href } },\n  closing[]{ heading, text, "cta": cta{ label, href } },\n  // Exhibitions section: heading from the Exhibition folder\'s page, entries featured-first then newest.\n  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },\n  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n},\n  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id,\n    title,\n    category,\n    excerpt,\n    publishedAt,\n    "slug": slug.current,\n    "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n  }\n}': HOME_PAGE_QUERY_RESULT;
+    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  name,\n  description,\n  "navigation": navigation[enabled != false]{\n  _key, label, href, "openInNewTab": openInNewTab == true,\n  "children": children[enabled != false]{\n    _key, label, href, "openInNewTab": openInNewTab == true,\n    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }\n  }\n},\n  "primaryCta": primaryCta{ label, href },\n  "footerNavigation": footerNavigation[]{ label, href },\n  "legalLinks": legalLinks[]{ label, href },\n  "socialLinks": socialLinks[]{ platform, url },\n  contact { email, phone, address },\n  footerStatement,\n  newsletter { heading, text }\n}': SITE_SETTINGS_QUERY_RESULT;
+  }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+  interface SanityQueries extends globalThis.SanityQueries {}
+}

@@ -1,0 +1,41 @@
+import { DocumentIcon } from '@sanity/icons/Document';
+import { defineField, defineType } from 'sanity';
+
+import { bodyField } from '../fields';
+
+/**
+ * Landing page of a site section (Publications, Exhibition, …). One
+ * reusable type; each section's page is a fixed document (`page-<section>`)
+ * opened from its folder in the Studio.
+ */
+export const sectionPage = defineType({
+  name: 'sectionPage',
+  title: 'Section page',
+  type: 'document',
+  icon: DocumentIcon,
+  fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      description: 'Page heading.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'intro',
+      type: 'text',
+      rows: 3,
+      description: 'Short introduction under the heading.',
+    }),
+    defineField({ name: 'heroImage', title: 'Header image', type: 'mediaImage' }),
+    bodyField,
+    defineField({
+      name: 'seoDescription',
+      title: 'Search description',
+      type: 'text',
+      rows: 2,
+      description: 'Shown by search engines. Falls back to the introduction.',
+      validation: (rule) => rule.max(180),
+    }),
+  ],
+  preview: { select: { title: 'title', subtitle: 'intro', media: 'heroImage' } },
+});

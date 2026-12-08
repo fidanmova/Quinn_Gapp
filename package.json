@@ -11,8 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typegen": "sanity schema extract && sanity typegen generate",
-    "check": "npm run typecheck && npm run lint && npm run format:check"
+    "typegen": "sanity schema extract --force && sanity typegen generate",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "seed": "sanity exec scripts/seed-sanity.ts --with-user-token"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -21,6 +22,7 @@
     "@gsap/react": "^2.1.2",
     "@mui/material": "^9.4.0",
     "@mui/material-nextjs": "^9.4.0",
+    "@sanity/icons": "^5.2.3",
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^6.18.0",
     "gsap": "^3.15.0",

@@ -8,13 +8,26 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 
 import { apiVersion, dataset, projectId, studioBasePath } from './src/sanity/env';
-import { schemaTypes } from './src/sanity/schemaTypes';
+import { schemaTypes, singletonTypes } from './src/sanity/schemaTypes';
 import { structure } from './src/sanity/structure';
+
+const singletonActions = new Set(['publish', 'discardChanges', 'restore']);
 
 export default defineConfig({
   basePath: studioBasePath,
   projectId,
   dataset,
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    // Singletons can't be created from the "New document" menu.
+    templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+  },
+  document: {
+    // …nor duplicated or deleted.
+    actions: (actions, { schemaType }) =>
+      singletonTypes.has(schemaType)
+        ? actions.filter(({ action }) => action && singletonActions.has(action))
+        : actions,
+  },
   plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
 });

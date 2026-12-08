@@ -16,7 +16,7 @@ import { theme } from '@/lib/mui/theme';
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-      <ThemeProvider theme={theme} defaultMode="system">
+      <ThemeProvider theme={theme} defaultMode="light">
         <MotionConfig reducedMotion="user">
           <LazyMotion features={domAnimation} strict>
             {children}

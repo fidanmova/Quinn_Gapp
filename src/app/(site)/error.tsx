@@ -1,8 +1,9 @@
 'use client';
 
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
 import { useEffect } from 'react';
+
+import { Cta } from '@/components/ui/Cta';
+import { Section } from '@/components/ui/Section';
 
 export default function Error({
   error,
@@ -16,19 +17,17 @@ export default function Error({
   }, [error]);
 
   return (
-    <main
-      role="alert"
-      className="container-page flex flex-1 flex-col items-start justify-center gap-6 py-24"
-    >
-      <Typography variant="h2" component="h1">
-        Something went wrong
-      </Typography>
-      <Typography className="max-w-prose text-muted">
-        An unexpected error occurred. Please try again.
-      </Typography>
-      <Button onClick={reset} variant="contained">
-        Try again
-      </Button>
-    </main>
+    <Section tone="light" role="alert" className="flex min-h-[70vh] items-center pt-32 pb-24">
+      <div className="container-page">
+        <p className="mb-5 text-label text-muted">Error</p>
+        <h1 className="font-serif text-headline-lg font-semibold">Something went wrong.</h1>
+        <p className="mt-6 max-w-prose text-lead text-muted">
+          An unexpected error occurred. Please try again.
+        </p>
+        <Cta onClick={reset} className="mt-10">
+          Try again
+        </Cta>
+      </div>
+    </Section>
   );
 }

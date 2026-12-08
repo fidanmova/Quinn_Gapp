@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   cacheLife: {
     default: sanity,
   },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io', pathname: '/images/**' }],
+  },
   turbopack: {
     rules: {
       '*.css': {

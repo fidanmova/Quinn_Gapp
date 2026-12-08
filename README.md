@@ -24,6 +24,15 @@ npm run dev
 3. In **API → CORS origins**, add `http://localhost:3000` (with credentials allowed) and your production URL.
 4. Optional, for draft previews later: create a Viewer token and set `SANITY_API_READ_TOKEN`.
 
+### Seed the initial content (one time)
+
+```bash
+npx sanity login     # once, in your browser
+npm run seed         # creates Site settings (with the main menu) and the section pages
+```
+
+Safe to re-run; it never overwrites edited content. `npm run seed -- --dry-run` shows what it would do.
+
 ## Scripts
 
 | Script              | Purpose                                            |
@@ -70,6 +79,10 @@ src/
 public/
   images/  icons/
 ```
+
+## Content
+
+Until `NEXT_PUBLIC_SANITY_PROJECT_ID` is set, the site renders placeholder content from `src/content/placeholder` (original copy, and Unsplash-licensed photos credited in `images/CREDITS.md`). Once Sanity is connected, publish the **Home page** and **Site settings** singletons in the Studio. Projects, services, clients, testimonials and insights are their own document types, referenced from the home page.
 
 ## Architecture notes
 

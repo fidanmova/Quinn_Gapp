@@ -1,39 +1,51 @@
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Archivo, Barlow, Newsreader } from 'next/font/google';
 
+import { brand } from '@/config/design-tokens';
 import { siteConfig } from '@/config/site';
-import { AppProviders } from '@/providers/AppProviders';
+import { getSiteSettings } from '@/lib/content/settings';
+import { isSanityConfigured } from '@/sanity/env';
 import { SanityLive } from '@/sanity/lib/live';
 
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+/** Body, labels and navigation. */
+const barlow = Barlow({
+  variable: '--font-barlow',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+/** Headlines, titles, quotes and numerals (optical sizing on). */
+const newsreader = Newsreader({
+  variable: '--font-newsreader',
   subsets: ['latin'],
+  axes: ['opsz'],
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: siteConfig.name,
-    template: `%s · ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-};
+/** Hero display face, used condensed (`wdth` 62). */
+const archivo = Archivo({
+  variable: '--font-archivo',
+  subsets: ['latin'],
+  axes: ['wdth'],
+  display: 'swap',
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: { default: settings.name, template: `%s · ${settings.name}` },
+    description: settings.description,
+    openGraph: { siteName: settings.name, type: 'website' },
+  };
+}
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAFAF9' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090B' },
-  ],
+  themeColor: brand.paper,
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -41,13 +53,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     // `suppressHydrationWarning`: InitColorSchemeScript sets the color-scheme class before hydration.
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${barlow.variable} ${newsreader.variable} ${archivo.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col">
-        <InitColorSchemeScript attribute="class" defaultMode="system" />
-        <AppProviders>{children}</AppProviders>
-        <SanityLive includeDrafts={false} />
+        {/* Light is the site default; sections set their own tone (see `Section`). */}
+        <InitColorSchemeScript attribute="class" defaultMode="light" />
+        {/* Site providers (MUI, Motion) live in SiteShell so the Studio, which ships its own, stays isolated. */}
+        {children}
+        {isSanityConfigured && <SanityLive includeDrafts={false} />}
       </body>
     </html>
   );

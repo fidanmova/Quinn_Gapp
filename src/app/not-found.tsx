@@ -1,21 +1,22 @@
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
+import { SiteShell } from '@/components/layout/SiteShell';
+import { Cta } from '@/components/ui/Cta';
+import { Section } from '@/components/ui/Section';
 
 export default function NotFound() {
   return (
-    <main className="container-page flex flex-1 flex-col items-start justify-center gap-6 py-24">
-      <Typography variant="overline" component="p" className="text-muted">
-        404
-      </Typography>
-      <Typography variant="h2" component="h1">
-        Page not found
-      </Typography>
-      <Typography className="max-w-prose text-muted">
-        The page you’re looking for doesn’t exist or has been moved.
-      </Typography>
-      <Button href="/" variant="contained">
-        Back to home
-      </Button>
-    </main>
+    <SiteShell>
+      <Section tone="light" className="flex min-h-[70vh] items-center pt-32 pb-24">
+        <div className="container-page">
+          <p className="text-display text-accent">404</p>
+          <h1 className="mt-8 font-serif text-headline-lg font-semibold">Page not found.</h1>
+          <p className="mt-6 max-w-prose text-lead text-muted">
+            The page you’re looking for doesn’t exist or has been moved.
+          </p>
+          <Cta href="/" className="mt-10">
+            Back to home
+          </Cta>
+        </div>
+      </Section>
+    </SiteShell>
   );
 }

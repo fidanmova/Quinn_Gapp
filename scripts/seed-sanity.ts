@@ -1,0 +1,75 @@
+/**
+ * Creates the initial Sanity content structure:
+ * - Site settings with the main navigation (Home … Contact),
+ * - one Section page per menu section (Publications, Exhibition, …).
+ *
+ * Safe to re-run: documents are only created if missing and the navigation is
+ * only set if empty — nothing editors changed is overwritten.
+ *
+ *   npx sanity login        # once, opens the browser
+ *   npm run seed            # or: npm run seed -- --dry-run
+ *
+ * Alternatively set SANITY_API_WRITE_TOKEN (an Editor token) and run
+ * `npx sanity exec scripts/seed-sanity.ts`.
+ */
+import { getCliClient } from 'sanity/cli';
+
+import { SITE_SECTIONS, sectionPageId } from '../src/config/sections';
+import { initialNavigationDocuments } from '../src/content/placeholder/navigation';
+import { placeholderSiteIdentity } from '../src/content/placeholder/site';
+
+const dryRun = process.argv.includes('--dry-run');
+const writeToken = process.env.SANITY_API_WRITE_TOKEN;
+const client = getCliClient({ apiVersion: '2026-10-01' }).withConfig(
+  writeToken ? { token: writeToken } : {},
+);
+
+const sectionPages = SITE_SECTIONS.flatMap((section) =>
+  section.key === 'home'
+    ? []
+    : [{ _id: sectionPageId(section.key), _type: 'sectionPage', title: section.title }],
+);
+
+async function main() {
+  const { projectId, dataset } = client.config();
+  const ids = ['siteSettings', ...sectionPages.map((page) => page._id)];
+  const existing = new Set(
+    await client.fetch<string[]>('*[_id in $ids]._id', { ids }, { perspective: 'raw' }),
+  );
+  const settings = await client.fetch<{ count: number } | null>(
+    '*[_id == "siteSettings"][0]{ "count": count(navigation) }',
+    {},
+    { perspective: 'raw' },
+  );
+
+  const transaction = client
+    .transaction()
+    .createIfNotExists({ _id: 'siteSettings', _type: 'siteSettings', ...placeholderSiteIdentity })
+    .patch('siteSettings', (patch) =>
+      patch.setIfMissing({ navigation: initialNavigationDocuments() }),
+    );
+  for (const page of sectionPages) transaction.createIfNotExists(page);
+
+  console.log(`Sanity project ${projectId} / dataset ${dataset}${dryRun ? ' (dry run)' : ''}`);
+  console.log(
+    `  Site settings: ${existing.has('siteSettings') ? 'exists' : 'create'}; navigation: ${
+      settings?.count
+        ? `kept (${settings.count} items already set)`
+        : `set to the ${initialNavigationDocuments().length} initial items`
+    }`,
+  );
+  for (const page of sectionPages) {
+    console.log(
+      `  ${page.title} page (${page._id}): ${existing.has(page._id) ? 'exists, kept' : 'create'}`,
+    );
+  }
+
+  if (dryRun) return;
+  await transaction.commit({ visibility: 'sync' });
+  console.log('Done. Open /studio to see the content.');
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

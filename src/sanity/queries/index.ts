@@ -5,7 +5,11 @@
  * - Wrap every query in `defineQuery` (from 'next-sanity') so Sanity TypeGen
  *   (`npm run typegen`) generates its result type into `src/sanity/types.ts`.
  * - Name queries in SCREAMING_SNAKE_CASE ending in `_QUERY`, e.g. `POST_BY_SLUG_QUERY`.
- * - Group by domain in sibling files (e.g. `posts.ts`) and re-export them here.
- * - Fetch only via `cachedSanity` from '@/sanity/lib/live' in Server Components.
+ * - Group by domain in sibling files and re-export them here; shared projections
+ *   live in `fragments.ts`.
+ * - Fetch only via `cachedSanity` from '@/sanity/lib/live', through the data
+ *   layer in `src/lib/content`.
  */
-export {};
+export { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY } from './exhibitions';
+export { HOME_PAGE_QUERY } from './home';
+export { SITE_SETTINGS_QUERY } from './settings';
