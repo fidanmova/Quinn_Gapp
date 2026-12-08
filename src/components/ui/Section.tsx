@@ -12,7 +12,8 @@ const toneClasses: Record<SectionTone, string> = {
   light: 'light bg-background text-foreground',
   dark: 'dark bg-background text-foreground',
   stone: 'light text-foreground',
-  accent: 'light bg-accent text-ink',
+  // Electric Lime band; Carbon text on Lime (12.7:1).
+  accent: 'light bg-lime text-ink',
 };
 
 type SectionProps = ComponentPropsWithoutRef<'section'> & {

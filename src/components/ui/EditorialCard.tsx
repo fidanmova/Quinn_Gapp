@@ -55,7 +55,7 @@ export function EditorialCard({
         />
         <span
           aria-hidden="true"
-          className="absolute inset-0 bg-accent opacity-0 mix-blend-multiply transition-opacity duration-500 ease-standard group-hover/card:opacity-90"
+          className="absolute inset-0 bg-lime opacity-0 mix-blend-multiply transition-opacity duration-500 ease-standard group-hover/card:opacity-90"
         />
       </ImageReveal>
       {eyebrow && <p className="mt-6 text-label md:mt-8">{eyebrow}</p>}

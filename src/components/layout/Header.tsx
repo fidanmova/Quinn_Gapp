@@ -100,7 +100,7 @@ export function Header({ siteName, navigation, primaryCta }: HeaderProps) {
     >
       <a
         href="#main"
-        className="sr-only bg-accent px-4 py-2 text-label text-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10"
+        className="sr-only bg-lime px-4 py-2 text-label text-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10"
       >
         Skip to content
       </a>

@@ -24,10 +24,14 @@
   --color-current: currentColor;
 
   /* Tone-independent brand colors */
-  --color-ink: #111111;
-  --color-paper: #ffffff;
-  --color-stone: #f2f1ed;
+  /* Client palette: Carbon, Porcelain (+ deeper stone), Electric Lime */
+  --color-ink: #17191d;
+  --color-paper: #e8ebed;
+  --color-stone: #dce0e3;
+  --color-lime: #d0e64b;
+  /* Tone-aware accent: Deep Lime on light sections, Electric Lime on dark ones */
   --color-accent: var(--mui-palette-secondary-main);
+  --color-accent-contrast: var(--mui-palette-secondary-contrastText);
 
   /* Tone-aware semantic colors */
   --color-primary: var(--mui-palette-primary-main);
@@ -227,7 +231,7 @@
   }
 
   ::selection {
-    @apply bg-accent text-ink;
+    @apply bg-lime text-ink;
   }
 
   :focus-visible {

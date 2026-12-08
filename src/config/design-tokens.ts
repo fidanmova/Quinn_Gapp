@@ -15,37 +15,54 @@
  * of `globals.css`. Keep both in sync when changing them.
  */
 
-/** Tone-independent brand colors. */
+/**
+ * Client palette — 75% Porcelain, 20% Carbon, 5% Electric Lime.
+ * Lime is unreadable on Porcelain (1.2:1), so it is only ever used on Carbon
+ * or as a fill behind Carbon text (12.7:1). The tone-aware `accent`
+ * (MUI `secondary`) handles this automatically: Electric Lime in dark
+ * sections, Deep Lime (5.6:1 on Porcelain) for lines and text in light ones.
+ */
 export const brand = {
-  ink: '#111111',
-  paper: '#FFFFFF',
-  stone: '#F2F1ED',
-  /** Signature accent. Text on it must be `ink` (5.6:1); never white. */
-  accent: '#FF4A1C',
+  /** Carbon — dark sections and text. */
+  ink: '#17191D',
+  /** Porcelain — the main background. */
+  paper: '#E8EBED',
+  /** Slightly deeper Porcelain for alternating sections. */
+  stone: '#DCE0E3',
+  /** Electric Lime — accents on Carbon, or fills with Carbon text. */
+  lime: '#D0E64B',
+  /** Deep Lime — the same hue, dark enough for lines and text on Porcelain. */
+  limeDeep: '#55620C',
 } as const;
 
 export const palette = {
   light: {
-    primary: { main: brand.ink, light: '#2B2B2B', dark: '#000000', contrastText: brand.paper },
-    secondary: { main: brand.accent, light: '#FF6E47', dark: '#E03A0E', contrastText: brand.ink },
-    error: { main: '#C62828', light: '#E05252', dark: '#9F1D1D', contrastText: brand.paper },
-    warning: { main: '#B45309', light: '#D97706', dark: '#92400E', contrastText: brand.paper },
-    info: { main: '#1D4ED8', light: '#3B6EF0', dark: '#1E3A8A', contrastText: brand.paper },
-    success: { main: '#15803D', light: '#22A04F', dark: '#166534', contrastText: brand.paper },
+    primary: { main: brand.ink, light: '#2C3036', dark: '#0E0F12', contrastText: brand.paper },
+    // Electric Lime would vanish on Porcelain (1.2:1), so light sections use Deep Lime.
+    secondary: {
+      main: brand.limeDeep,
+      light: '#6B7A12',
+      dark: '#454F0A',
+      contrastText: brand.paper,
+    },
+    error: { main: '#B42318', light: '#D92D20', dark: '#912018', contrastText: brand.paper },
+    warning: { main: '#93370D', light: '#B54708', dark: '#7A2E0E', contrastText: brand.paper },
+    info: { main: '#1849A9', light: '#2E5FC2', dark: '#123883', contrastText: brand.paper },
+    success: { main: '#067647', light: '#078A52', dark: '#05603A', contrastText: brand.paper },
     background: { default: brand.paper, paper: brand.stone },
-    text: { primary: brand.ink, secondary: '#5C5C58', disabled: '#A3A39E' },
-    divider: '#D9D7D0',
+    text: { primary: brand.ink, secondary: '#4B5058', disabled: '#8E949B' },
+    divider: '#C5CACE',
   },
   dark: {
-    primary: { main: brand.paper, light: '#FFFFFF', dark: '#E5E5E5', contrastText: brand.ink },
-    secondary: { main: brand.accent, light: '#FF6E47', dark: '#E03A0E', contrastText: brand.ink },
-    error: { main: '#F87171', light: '#FCA5A5', dark: '#EF4444', contrastText: brand.ink },
-    warning: { main: '#FBBF24', light: '#FCD34D', dark: '#F59E0B', contrastText: brand.ink },
-    info: { main: '#7AA2FF', light: '#A5C0FF', dark: '#4F7FF0', contrastText: brand.ink },
-    success: { main: '#4ADE80', light: '#86EFAC', dark: '#22C55E', contrastText: brand.ink },
-    background: { default: brand.ink, paper: '#1A1A1A' },
-    text: { primary: brand.paper, secondary: '#A3A3A0', disabled: '#5C5C58' },
-    divider: '#343432',
+    primary: { main: brand.paper, light: '#F4F6F7', dark: '#CDD2D5', contrastText: brand.ink },
+    secondary: { main: brand.lime, light: '#DDEE7A', dark: '#B8CE2E', contrastText: brand.ink },
+    error: { main: '#F97066', light: '#FDA29B', dark: '#F04438', contrastText: brand.ink },
+    warning: { main: '#FDB022', light: '#FEC84B', dark: '#F79009', contrastText: brand.ink },
+    info: { main: '#84ADFF', light: '#B2CCFF', dark: '#528BFF', contrastText: brand.ink },
+    success: { main: '#47CD89', light: '#75E0A7', dark: '#17B26A', contrastText: brand.ink },
+    background: { default: brand.ink, paper: '#202328' },
+    text: { primary: brand.paper, secondary: '#A3A8AF', disabled: '#5A5F66' },
+    divider: '#34383E',
   },
 } as const;
 
@@ -73,9 +90,9 @@ export const radius = {
 
 /** Elevation is deliberately flat; hierarchy comes from tone and hairlines, not shadow. */
 export const shadows = {
-  xs: '0 1px 2px 0 rgb(17 17 17 / 0.06)',
-  sm: '0 2px 8px -2px rgb(17 17 17 / 0.10)',
-  md: '0 8px 24px -8px rgb(17 17 17 / 0.14)',
+  xs: '0 1px 2px 0 rgb(23 25 29 / 0.06)',
+  sm: '0 2px 8px -2px rgb(23 25 29 / 0.10)',
+  md: '0 8px 24px -8px rgb(23 25 29 / 0.14)',
 } as const;
 
 /** CSS variables set by `next/font` in the root layout. */

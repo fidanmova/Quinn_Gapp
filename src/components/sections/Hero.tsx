@@ -11,7 +11,7 @@ import type { HomePage } from '@/types/content';
  */
 export function Hero({ hero }: { hero: HomePage['hero'] }) {
   return (
-    <Section tone="light" className="overflow-hidden pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36">
+    <Section tone="dark" className="overflow-hidden pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36">
       <div className="container-page flex flex-col">
         <Parallax
           range="exit"
@@ -29,7 +29,7 @@ export function Hero({ hero }: { hero: HomePage['hero'] }) {
           trigger="mount"
           delay={0.35}
           stagger={0.08}
-          className="relative order-1 text-display text-accent lg:order-2 lg:-mt-[16vw] lg:mix-blend-multiply 2xl:-mt-[15rem]"
+          className="relative order-1 text-display text-accent lg:order-2 lg:-mt-[16vw] lg:mix-blend-screen 2xl:-mt-[15rem]"
         />
 
         {(hero.eyebrow || hero.intro) && (

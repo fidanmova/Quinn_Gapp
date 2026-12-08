@@ -41,7 +41,7 @@ export function Cta(props: CtaProps) {
   const classes = cn(
     'group/cta inline-flex items-center gap-3 text-label transition-colors duration-300 ease-standard',
     variant === 'outline' &&
-      'min-h-12 border border-accent px-6 py-3 text-foreground hover:bg-accent hover:text-ink group-hover/card:bg-accent group-hover/card:text-ink',
+      'min-h-12 border border-accent px-6 py-3 text-foreground hover:border-lime hover:bg-lime hover:text-ink group-hover/card:border-lime group-hover/card:bg-lime group-hover/card:text-ink',
     variant === 'outline-ink' &&
       'min-h-12 border border-ink px-6 py-3 text-ink hover:bg-ink hover:text-paper',
     variant === 'text' && 'py-2 text-foreground',
