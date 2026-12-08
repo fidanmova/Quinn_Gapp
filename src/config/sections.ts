@@ -8,8 +8,7 @@
  * this list only defines which sections exist.
  */
 export const SITE_SECTIONS = [
-  // Home has a Studio folder but no menu item (the logo links home).
-  { key: 'home', title: 'Home', href: '/', inMenu: false },
+  { key: 'home', title: 'Home', href: '/', inMenu: true },
   // Holds the home page's "Selected work" button (label + link); no menu item.
   { key: 'selected-work', title: 'Selected work', href: '/#exhibition', inMenu: false },
   // Exhibitions live on the home page; the menu scrolls there. Detail pages: /exhibition/<slug>.
