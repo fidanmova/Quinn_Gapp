@@ -4,6 +4,8 @@ import { CommentIcon } from '@sanity/icons/Comment';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
+import { UserIcon } from '@sanity/icons/User';
+import { VideoIcon } from '@sanity/icons/Video';
 import { UsersIcon } from '@sanity/icons/Users';
 import type { ComponentType } from 'react';
 import type { ListItemBuilder, StructureBuilder, StructureResolver } from 'sanity/structure';
@@ -21,14 +23,14 @@ const sectionCollections: Partial<Record<SectionKey, { type: string; title: stri
     { type: 'insight', title: 'Insights' },
   ],
   publications: [{ type: 'publication', title: 'Publications' }],
-  docu: [{ type: 'documentary', title: 'Docu entries' }],
-  'close-up': [{ type: 'closeUp', title: 'Close up entries' }],
-  media: [{ type: 'mediaItem', title: 'Media items' }],
+  films: [{ type: 'film', title: 'Films' }],
 };
 
 const sectionIcons: Partial<Record<SectionKey, ComponentType>> = {
   home: HomeIcon,
   exhibition: CalendarIcon,
+  films: VideoIcon,
+  bio: UserIcon,
   contact: EnvelopeIcon,
 };
 

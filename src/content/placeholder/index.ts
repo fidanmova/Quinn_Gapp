@@ -173,7 +173,7 @@ export const placeholderExhibitions: PlaceholderExhibition[] = [
 
 /** Heading for the home page Exhibitions section (in Sanity: Exhibition folder → Exhibition page). */
 export const placeholderExhibitionsSection = {
-  eyebrow: 'Exhibitions',
+  eyebrow: 'Art & Exhibitions',
   heading: 'Work on the walls.',
   intro: 'Current, upcoming and past exhibitions.',
 };

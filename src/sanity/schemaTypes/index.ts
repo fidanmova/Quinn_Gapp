@@ -1,12 +1,10 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
 import { client } from './documents/client';
-import { closeUp } from './documents/closeUp';
-import { documentary } from './documents/documentary';
 import { exhibition } from './documents/exhibition';
+import { film } from './documents/film';
 import { homePage } from './documents/homePage';
 import { insight } from './documents/insight';
-import { mediaItem } from './documents/mediaItem';
 import { publication } from './documents/publication';
 import { sectionPage } from './documents/sectionPage';
 import { service } from './documents/service';
@@ -40,9 +38,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   // Section entries
   publication,
   exhibition,
-  documentary,
-  closeUp,
-  mediaItem,
+  film,
   // Objects
   link,
   mediaImage,

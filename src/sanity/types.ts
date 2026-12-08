@@ -94,55 +94,9 @@ export type Link = {
   href: string;
 };
 
-export type SanityFileAssetReference = {
-  _ref: string;
-  _type: 'reference';
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset';
-};
-
-export type MediaItem = {
+export type Film = {
   _id: string;
-  _type: 'mediaItem';
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title: string;
-  category: 'Press' | 'Video' | 'Photography' | 'Download';
-  date?: string;
-  source?: string;
-  url?: string;
-  file?: {
-    asset?: SanityFileAssetReference;
-    media?: unknown;
-    _type: 'file';
-  };
-  image?: MediaImage;
-  excerpt?: string;
-};
-
-export type CloseUp = {
-  _id: string;
-  _type: 'closeUp';
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title: string;
-  slug: Slug;
-  date?: string;
-  coverImage?: MediaImage;
-  excerpt?: string;
-  body?: RichText;
-  gallery?: Array<
-    {
-      _key: string;
-    } & MediaImage
-  >;
-};
-
-export type Documentary = {
-  _id: string;
-  _type: 'documentary';
+  _type: 'film';
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
@@ -509,10 +463,7 @@ export type AllSanitySchemaTypes =
   | SanityImageAssetReference
   | MediaImage
   | Link
-  | SanityFileAssetReference
-  | MediaItem
-  | CloseUp
-  | Documentary
+  | Film
   | Exhibition
   | Publication
   | Slug

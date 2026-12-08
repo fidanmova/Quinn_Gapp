@@ -10,10 +10,10 @@ import {
   titleField,
 } from '../fields';
 
-/** Entries of the Docu section. */
-export const documentary = defineType({
-  name: 'documentary',
-  title: 'Docu entry',
+/** Entries of the Films section. */
+export const film = defineType({
+  name: 'film',
+  title: 'Film',
   type: 'document',
   icon: VideoIcon,
   fields: [

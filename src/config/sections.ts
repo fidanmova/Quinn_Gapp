@@ -8,14 +8,15 @@
  * this list only defines which sections exist.
  */
 export const SITE_SECTIONS = [
-  { key: 'home', title: 'Home', href: '/' },
-  { key: 'publications', title: 'Publications', href: '/publications' },
-  // Exhibitions live on the home page; the menu scrolls to that section. Detail pages: /exhibition/<slug>.
-  { key: 'exhibition', title: 'Exhibition', href: '/#exhibition' },
-  { key: 'docu', title: 'Docu', href: '/docu' },
-  { key: 'close-up', title: 'Close up', href: '/close-up' },
-  { key: 'media', title: 'Media', href: '/media' },
-  { key: 'contact', title: 'Contact', href: '/contact' },
+  // Home has a Studio folder but no menu item (the logo links home).
+  { key: 'home', title: 'Home', href: '/', inMenu: false },
+  // Exhibitions live on the home page; the menu scrolls there. Detail pages: /exhibition/<slug>.
+  { key: 'exhibition', title: 'Art & Exhibitions', href: '/#exhibition', inMenu: true },
+  { key: 'digital-design', title: 'Digital Design', href: '/digital-design', inMenu: true },
+  { key: 'publications', title: 'Publications', href: '/publications', inMenu: true },
+  { key: 'films', title: 'Films', href: '/films', inMenu: true },
+  { key: 'bio', title: 'Bio', href: '/bio', inMenu: true },
+  { key: 'contact', title: 'Contact', href: '/contact', inMenu: true },
 ] as const;
 
 export type SectionKey = (typeof SITE_SECTIONS)[number]['key'];

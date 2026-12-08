@@ -8,11 +8,13 @@
  */
 import { SITE_SECTIONS } from '../../config/sections';
 
-export const initialNavigation = SITE_SECTIONS.map(({ key, title, href }) => ({
-  key,
-  label: title,
-  href,
-}));
+export const initialNavigation = SITE_SECTIONS.filter((section) => section.inMenu).map(
+  ({ key, title, href }) => ({
+    key,
+    label: title,
+    href,
+  }),
+);
 
 /** `initialNavigation` in the shape stored in Sanity (`navItem[]`). */
 export const initialNavigationDocuments = () =>
