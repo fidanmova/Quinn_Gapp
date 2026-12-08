@@ -41,19 +41,6 @@ export const homePage = defineType({
       ],
     }),
     defineField({
-      name: 'statement',
-      type: 'object',
-      fields: [
-        defineField({
-          name: 'text',
-          type: 'text',
-          rows: 3,
-          validation: (r) => r.required().max(160),
-        }),
-        defineField({ name: 'cta', type: 'link' }),
-      ],
-    }),
-    defineField({
       name: 'services',
       type: 'object',
       fields: [

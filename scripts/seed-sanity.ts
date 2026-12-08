@@ -16,7 +16,7 @@ import { getCliClient } from 'sanity/cli';
 
 import { SITE_SECTIONS, sectionPageId } from '../src/config/sections';
 import { initialNavigationDocuments } from '../src/content/placeholder/navigation';
-import { placeholderSiteIdentity } from '../src/content/placeholder/site';
+import { placeholderSiteIdentity, placeholderStatement } from '../src/content/placeholder/site';
 
 const dryRun = process.argv.includes('--dry-run');
 const writeToken = process.env.SANITY_API_WRITE_TOKEN;
@@ -24,10 +24,24 @@ const client = getCliClient({ apiVersion: '2026-10-01' }).withConfig(
   writeToken ? { token: writeToken } : {},
 );
 
+/** Initial content for pages whose fields feed the home page. */
+const pageDefaults: Partial<Record<string, Record<string, unknown>>> = {
+  // Bio heading + intro appear in the home page statement band.
+  bio: { title: placeholderStatement.heading, intro: placeholderStatement.text },
+  'selected-work': { cta: { _type: 'link', ...placeholderStatement.cta } },
+};
+
 const sectionPages = SITE_SECTIONS.flatMap((section) =>
   section.key === 'home'
     ? []
-    : [{ _id: sectionPageId(section.key), _type: 'sectionPage', title: section.title }],
+    : [
+        {
+          _id: sectionPageId(section.key),
+          _type: 'sectionPage',
+          title: section.title,
+          ...pageDefaults[section.key],
+        },
+      ],
 );
 
 async function main() {
@@ -60,7 +74,7 @@ async function main() {
   );
   for (const page of sectionPages) {
     console.log(
-      `  ${page.title} page (${page._id}): ${existing.has(page._id) ? 'exists, kept' : 'create'}`,
+      `  Section page ${page._id}: ${existing.has(page._id) ? 'exists, kept' : 'create'}`,
     );
   }
 

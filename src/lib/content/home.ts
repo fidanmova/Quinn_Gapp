@@ -37,8 +37,10 @@ export async function getHomePage(): Promise<HomePage> {
 }
 
 /** Sanity sections that are present and complete enough to render. */
-type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions'>> & {
+type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions' | 'statement'>> & {
   hero?: Partial<HomePage['hero']>;
+  /** Each part falls back on its own (Bio page text, Selected work button). */
+  statement?: Partial<NonNullable<HomePage['statement']>>;
   /** Heading/intro (Exhibition page) and entries fall back independently. */
   exhibitionsHeader?: { heading?: string; intro?: string };
   exhibitionEntries?: Exhibition[];
@@ -60,7 +62,11 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       intro: cms.hero?.intro ?? fallback.hero.intro,
       image: cms.hero?.image ?? fallback.hero.image,
     },
-    statement: cms.statement ?? fallback.statement,
+    statement: fallback.statement && {
+      heading: cms.statement?.heading || fallback.statement.heading,
+      text: cms.statement?.text || fallback.statement.text,
+      cta: cms.statement?.cta ?? fallback.statement.cta,
+    },
     exhibitions: lead && {
       eyebrow: placeholderExhibitionsSection.eyebrow,
       heading: cms.exhibitionsHeader?.heading || placeholderExhibitionsSection.heading,
@@ -79,7 +85,7 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
 
 function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
   const heroImage = toMedia(data.hero?.image);
-  const { hero, statement, services, clients, statistics, insights } = data;
+  const { hero, services, clients, statistics, insights } = data;
 
   const servicesImage = toMedia(services?.image);
   const latestInsights = compact(
@@ -106,7 +112,11 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
       intro: hero?.intro ?? undefined,
       image: heroImage,
     },
-    statement: statement ? { text: statement.text, cta: toLink(statement.cta) } : undefined,
+    statement: {
+      heading: data.bio?.title || undefined,
+      text: data.bio?.intro || undefined,
+      cta: toLink(data.selectedWork?.cta),
+    },
     exhibitionsHeader: data.exhibitionSection
       ? {
           heading: data.exhibitionSection.title ?? undefined,

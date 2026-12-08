@@ -9,7 +9,9 @@ import {
 
 export const HOME_PAGE_QUERY = defineQuery(`*[_type == "homePage" && _id == "homePage"][0]{
   hero { headline, eyebrow, intro, "image": image${IMAGE_FRAGMENT} },
-  statement { text, "cta": cta${LINK_FRAGMENT} },
+  // Statement band: text from the Bio page, button from the Selected work page.
+  "bio": *[_id == "page-bio"][0]{ title, intro },
+  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta${LINK_FRAGMENT} },
   services {
     eyebrow,
     heading,

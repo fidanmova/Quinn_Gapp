@@ -27,6 +27,13 @@ export const sectionPage = defineType({
       description: 'Short introduction under the heading.',
     }),
     defineField({ name: 'heroImage', title: 'Header image', type: 'mediaImage' }),
+    defineField({
+      name: 'cta',
+      title: 'Button',
+      type: 'link',
+      description:
+        'Optional button. On "Selected work" this is the button in the home page statement band.',
+    }),
     bodyField,
     defineField({
       name: 'seoDescription',

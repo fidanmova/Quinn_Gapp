@@ -150,8 +150,10 @@ export type HomePage = {
     intro?: string;
     image: Media;
   };
+  /** Lime band: heading + text from the Bio page, button from Selected work. */
   statement?: {
-    text: string;
+    heading: string;
+    text?: string;
     cta?: Link;
   };
   /** Filled automatically from exhibition documents (featured first, then newest). */

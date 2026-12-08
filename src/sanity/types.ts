@@ -211,6 +211,7 @@ export type SectionPage = {
   title: string;
   intro?: string;
   heroImage?: MediaImage;
+  cta?: Link;
   body?: RichText;
   seoDescription?: string;
 };
@@ -247,10 +248,6 @@ export type HomePage = {
     eyebrow?: string;
     intro?: string;
     image: MediaImage;
-  };
-  statement?: {
-    text: string;
-    cta?: Link;
   };
   services?: {
     eyebrow?: string;
@@ -569,7 +566,7 @@ export type EXHIBITION_SLUGS_QUERY_RESULT = Array<string>;
 
 // Source: src/sanity/queries/home.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_type == "homePage" && _id == "homePage"][0]{  hero { headline, eyebrow, intro, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  statement { text, "cta": cta{ label, href } },  services {    eyebrow,    heading,    intro,    "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt},    "items": items[]->{ _id, title, summary },    "cta": cta{ label, href }  },  clients {    eyebrow,    heading,    intro,    "items": items[]->{ _id, name, "logo": logo{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} }  },  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  statistics { eyebrow, heading, items[]{ value, suffix, label } },  insights { eyebrow, heading, "cta": cta{ label, href } },  closing[]{ heading, text, "cta": cta{ label, href } },  // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}},  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id,    title,    category,    excerpt,    publishedAt,    "slug": slug.current,    "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}  }}
+// Query: *[_type == "homePage" && _id == "homePage"][0]{  hero { headline, eyebrow, intro, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  // Statement band: text from the Bio page, button from the Selected work page.  "bio": *[_id == "page-bio"][0]{ title, intro },  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },  services {    eyebrow,    heading,    intro,    "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt},    "items": items[]->{ _id, title, summary },    "cta": cta{ label, href }  },  clients {    eyebrow,    heading,    intro,    "items": items[]->{ _id, name, "logo": logo{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} }  },  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt} },  statistics { eyebrow, heading, items[]{ value, suffix, label } },  insights { eyebrow, heading, "cta": cta{ label, href } },  closing[]{ heading, text, "cta": cta{ label, href } },  // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}},  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{    _id,    title,    category,    excerpt,    publishedAt,    "slug": slug.current,    "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip } },  crop,  hotspot,  alt}  }}
 export type HOME_PAGE_QUERY_RESULT = {
   hero: {
     headline: string;
@@ -588,13 +585,35 @@ export type HOME_PAGE_QUERY_RESULT = {
       alt: string;
     };
   };
-  statement: {
-    text: string;
-    cta: {
-      label: string;
-      href: string;
-    } | null;
-  } | null;
+  bio:
+    | {
+        title: null;
+        intro: null;
+      }
+    | {
+        title: string;
+        intro: null;
+      }
+    | {
+        title: string | null;
+        intro: null;
+      }
+    | {
+        title: string;
+        intro: string | null;
+      }
+    | null;
+  selectedWork:
+    | {
+        cta: null;
+      }
+    | {
+        cta: {
+          label: string;
+          href: string;
+        } | null;
+      }
+    | null;
   services: {
     eyebrow: string | null;
     heading: string;
@@ -804,7 +823,7 @@ declare global {
   interface SanityQueries {
     '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n},\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt }\n  },\n  "gallery": gallery[]{ _key, "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt }\n}': EXHIBITION_QUERY_RESULT;
     '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(startDate desc).slug.current': EXHIBITION_SLUGS_QUERY_RESULT;
-    '*[_type == "homePage" && _id == "homePage"][0]{\n  hero { headline, eyebrow, intro, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  statement { text, "cta": cta{ label, href } },\n  services {\n    eyebrow,\n    heading,\n    intro,\n    "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n},\n    "items": items[]->{ _id, title, summary },\n    "cta": cta{ label, href }\n  },\n  clients {\n    eyebrow,\n    heading,\n    intro,\n    "items": items[]->{ _id, name, "logo": logo{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} }\n  },\n  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  statistics { eyebrow, heading, items[]{ value, suffix, label } },\n  insights { eyebrow, heading, "cta": cta{ label, href } },\n  closing[]{ heading, text, "cta": cta{ label, href } },\n  // Exhibitions section: heading from the Exhibition folder\'s page, entries featured-first then newest.\n  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },\n  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n},\n  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id,\n    title,\n    category,\n    excerpt,\n    publishedAt,\n    "slug": slug.current,\n    "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n  }\n}': HOME_PAGE_QUERY_RESULT;
+    '*[_type == "homePage" && _id == "homePage"][0]{\n  hero { headline, eyebrow, intro, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  // Statement band: text from the Bio page, button from the Selected work page.\n  "bio": *[_id == "page-bio"][0]{ title, intro },\n  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },\n  services {\n    eyebrow,\n    heading,\n    intro,\n    "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n},\n    "items": items[]->{ _id, title, summary },\n    "cta": cta{ label, href }\n  },\n  clients {\n    eyebrow,\n    heading,\n    intro,\n    "items": items[]->{ _id, name, "logo": logo{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} }\n  },\n  "testimonials": testimonials[]->{ _id, quote, author, role, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n} },\n  statistics { eyebrow, heading, items[]{ value, suffix, label } },\n  insights { eyebrow, heading, "cta": cta{ label, href } },\n  closing[]{ heading, text, "cta": cta{ label, href } },\n  // Exhibitions section: heading from the Exhibition folder\'s page, entries featured-first then newest.\n  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },\n  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n},\n  "latestInsights": *[_type == "insight" && defined(slug.current)] | order(publishedAt desc)[0...3]{\n    _id,\n    title,\n    category,\n    excerpt,\n    publishedAt,\n    "slug": slug.current,\n    "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip } },\n  crop,\n  hotspot,\n  alt\n}\n  }\n}': HOME_PAGE_QUERY_RESULT;
     '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  name,\n  description,\n  "navigation": navigation[enabled != false]{\n  _key, label, href, "openInNewTab": openInNewTab == true,\n  "children": children[enabled != false]{\n    _key, label, href, "openInNewTab": openInNewTab == true,\n    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }\n  }\n},\n  "primaryCta": primaryCta{ label, href },\n  "footerNavigation": footerNavigation[]{ label, href },\n  "legalLinks": legalLinks[]{ label, href },\n  "socialLinks": socialLinks[]{ platform, url },\n  contact { email, phone, address },\n  footerStatement,\n  newsletter { heading, text }\n}': SITE_SETTINGS_QUERY_RESULT;
   }
 }

@@ -19,7 +19,7 @@ import projectTransit from './images/project-transit-hub.jpg';
 import servicesTeardown from './images/services-teardown.jpg';
 import testimonialStudio from './images/testimonial-studio.jpg';
 import { initialNavigation } from './navigation';
-import { placeholderSiteIdentity } from './site';
+import { placeholderSiteIdentity, placeholderStatement } from './site';
 
 export const placeholderSiteSettings: SiteSettings = {
   ...placeholderSiteIdentity,
@@ -190,10 +190,7 @@ export const placeholderHomePage: HomePage = {
       objectPosition: '50% 40%',
     },
   },
-  statement: {
-    text: 'Fifteen years of turning ambitious briefs into objects, places and systems that work in the real world.',
-    cta: { label: 'About the studio', href: '/about' },
-  },
+  statement: placeholderStatement,
   services: {
     eyebrow: 'Services',
     heading: 'From first principles to the factory floor.',
