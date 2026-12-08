@@ -18,6 +18,8 @@ type EditorialCardProps = {
   meta?: ReactNode;
   summary?: string;
   ctaLabel: string;
+  /** `contain` shows the whole image (posters) instead of cropping it to the frame. */
+  imageFit?: 'cover' | 'contain';
   /** Rendered image width, for `next/image` srcsets. */
   sizes: string;
   className?: string;
@@ -36,6 +38,7 @@ export function EditorialCard({
   meta,
   summary,
   ctaLabel,
+  imageFit = 'cover',
   sizes,
   className,
 }: EditorialCardProps) {
@@ -47,10 +50,11 @@ export function EditorialCard({
       aria-labelledby={titleId}
       className={cn('group/card block focus-visible:outline-offset-8', className)}
     >
-      <ImageReveal className="aspect-[3/2]">
+      <ImageReveal className={cn('aspect-[3/2]', imageFit === 'contain' && 'bg-surface')}>
         <MediaImage
           media={image}
           sizes={sizes}
+          fit={imageFit}
           className="transition-transform duration-[1.2s] ease-out group-hover/card:scale-[1.04]"
         />
         <span

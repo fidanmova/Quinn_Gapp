@@ -11,6 +11,8 @@ import { service } from './documents/service';
 import { siteSettings } from './documents/siteSettings';
 import { testimonial } from './documents/testimonial';
 import { closingPanel } from './objects/closingPanel';
+import { galleryImage } from './objects/galleryImage';
+import { galleryVideo } from './objects/galleryVideo';
 import { link } from './objects/link';
 import { mediaImage } from './objects/mediaImage';
 import { navItem } from './objects/navItem';
@@ -47,6 +49,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   socialLink,
   statistic,
   closingPanel,
+  galleryImage,
+  galleryVideo,
 ];
 
 /**

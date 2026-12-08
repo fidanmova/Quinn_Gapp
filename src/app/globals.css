@@ -119,6 +119,32 @@
   }
 }
 
+/*
+ * Fine horizontal Electric Lime lines — the frame texture behind contained
+ * images (exhibition posters), echoing poster linework.
+ */
+@utility frame-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-lime) 55%, transparent) 0 1px,
+    transparent 1px 9px
+  );
+}
+
+/* Fades a layer out toward the frame edges, strongest around the centre. */
+@utility frame-fade {
+  mask-image: radial-gradient(ellipse 70% 75% at center, black 35%, transparent 100%);
+}
+
+/* Soft Electric Lime glow from the centre of a frame. */
+@utility frame-glow {
+  background-image: radial-gradient(
+    ellipse 55% 60% at center,
+    color-mix(in srgb, var(--color-lime) 30%, transparent) 0%,
+    transparent 100%
+  );
+}
+
 /* Uppercase label used for eyebrows, navigation and buttons. */
 @utility text-label {
   font-family: var(--font-sans);

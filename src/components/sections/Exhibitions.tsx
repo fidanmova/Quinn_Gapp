@@ -22,6 +22,17 @@ export const EXHIBITIONS_ANCHOR = 'exhibition';
 const place = (exhibition: Exhibition) =>
   [exhibition.venue, exhibition.city].filter(Boolean).join(', ');
 
+/** "Exhibition · Venue, City" — the one label format for every exhibition (lead, cards, page). */
+export function ExhibitionLabel({ exhibition }: { exhibition: Exhibition }) {
+  const where = place(exhibition);
+  return (
+    <>
+      {statusLabels[exhibition.status]}
+      {where && <span className="text-muted"> · {where}</span>}
+    </>
+  );
+}
+
 /**
  * Exhibitions, filled automatically from Sanity: the lead (featured, else
  * newest) in a text panel cut into a right-bleeding image, then an asymmetric
@@ -51,8 +62,7 @@ export function Exhibitions({ exhibitions }: ExhibitionsProps) {
 
             <div className="mt-10 border-t border-divider pt-8 md:mt-12">
               <p className="text-label">
-                {statusLabels[lead.status]}
-                {place(lead) && <span className="text-muted"> · {place(lead)}</span>}
+                <ExhibitionLabel exhibition={lead} />
               </p>
               <h3 className="mt-3 font-serif text-title">
                 <Link href={lead.href} className="transition-colors duration-500 hover:text-accent">
@@ -73,9 +83,11 @@ export function Exhibitions({ exhibitions }: ExhibitionsProps) {
             aria-hidden="true"
             className="group/lead col-span-12 -mx-5 block md:-mx-10 lg:col-span-9 lg:col-start-4 lg:row-start-1 lg:mt-28 lg:mr-[-5rem] lg:ml-0"
           >
-            <ImageReveal className="aspect-[4/3] md:aspect-[16/10] lg:aspect-[4/3]">
+            <ImageReveal className="aspect-[4/3] bg-surface md:aspect-[16/10] lg:aspect-[4/3]">
               <MediaImage
                 media={lead.image}
+                fit="contain"
+                ambient
                 sizes="(min-width: 1200px) 75vw, 100vw"
                 className="transition-transform duration-[1.2s] ease-out group-hover/lead:scale-[1.03]"
               />
@@ -112,15 +124,11 @@ export function Exhibitions({ exhibitions }: ExhibitionsProps) {
                         href={exhibition.href}
                         image={exhibition.image}
                         title={exhibition.title}
-                        eyebrow={statusLabels[exhibition.status]}
-                        meta={[
-                          formatDateRange(exhibition.startDate, exhibition.endDate),
-                          place(exhibition),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        eyebrow={<ExhibitionLabel exhibition={exhibition} />}
+                        meta={formatDateRange(exhibition.startDate, exhibition.endDate)}
                         summary={exhibition.excerpt}
                         ctaLabel="View exhibition"
+                        imageFit="contain"
                         sizes={isLarge ? LARGE : SMALL}
                       />
                     </Reveal>

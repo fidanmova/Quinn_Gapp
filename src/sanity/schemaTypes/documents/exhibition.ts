@@ -1,6 +1,7 @@
 import { CalendarIcon } from '@sanity/icons/Calendar';
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
+import { GalleryInput } from '../../components/GalleryInput';
 import {
   bodyField,
   coverImageField,
@@ -44,7 +45,25 @@ export const exhibition = defineType({
     }),
     excerptField,
     bodyField,
-    galleryField,
+    defineField({
+      ...galleryField,
+      title: 'Gallery',
+      description:
+        'Images and videos (YouTube, Vimeo or uploaded). Shown as a row under the text; visitors browse with arrows. Add as many as you like and drag to reorder.',
+      of: [
+        defineArrayMember({ type: 'galleryImage' }),
+        defineArrayMember({ type: 'galleryVideo' }),
+      ],
+      components: { input: GalleryInput },
+    }),
+    defineField({
+      name: 'posterPdf',
+      title: 'Poster (PDF)',
+      type: 'file',
+      description:
+        'Optional. Visitors can download it from the exhibition page ("Download poster").',
+      options: { accept: 'application/pdf' },
+    }),
     defineField({
       name: 'featured',
       title: 'Feature on home page',

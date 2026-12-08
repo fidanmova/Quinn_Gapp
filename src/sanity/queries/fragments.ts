@@ -3,7 +3,7 @@
  * honour editor framing, plus the LQIP for blur-up placeholders.
  */
 /** Image fields, for splicing into a larger projection. */
-export const IMAGE_FIELDS = /* groq */ `"asset": asset->{ _id, url, metadata { lqip } },
+export const IMAGE_FIELDS = /* groq */ `"asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },
   crop,
   hotspot,
   alt`;

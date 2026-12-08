@@ -101,11 +101,42 @@ export const placeholderExhibitions: PlaceholderExhibition[] = [
     ],
     gallery: [
       {
+        kind: 'image',
         id: 'g1',
-        src: insightStructure,
-        alt: 'Stone arches converging overhead in black and white',
+        media: {
+          src: insightStructure,
+          alt: 'Stone arches converging overhead in black and white',
+        },
       },
-      { id: 'g2', src: insightCanopy, alt: 'Triangulated glass canopy seen from below' },
+      {
+        kind: 'image',
+        id: 'g2',
+        media: { src: insightCanopy, alt: 'Triangulated glass canopy seen from below' },
+      },
+      {
+        kind: 'image',
+        id: 'g3',
+        media: {
+          src: insightComponents,
+          alt: 'Typewriter parts arranged in neat rows on a white surface',
+        },
+      },
+      {
+        kind: 'image',
+        id: 'g4',
+        media: {
+          src: servicesTeardown,
+          alt: 'Components of a disassembled camera laid out in a grid',
+        },
+      },
+      {
+        kind: 'image',
+        id: 'g5',
+        media: {
+          src: testimonialStudio,
+          alt: 'People silhouetted against a city skyline through tall windows',
+        },
+      },
     ],
   }),
   exhibition({
@@ -171,12 +202,8 @@ export const placeholderExhibitions: PlaceholderExhibition[] = [
   }),
 ];
 
-/** Heading for the home page Exhibitions section (in Sanity: Exhibition folder → Exhibition page). */
-export const placeholderExhibitionsSection = {
-  eyebrow: 'Art & Exhibitions',
-  heading: 'Work on the walls.',
-  intro: 'Current, upcoming and past exhibitions.',
-};
+/** Re-exported for the data layer; defined image-free in ./site so the seed can use it. */
+export { placeholderExhibitionsSection } from './site';
 
 export const placeholderHomePage: HomePage = {
   hero: {

@@ -10,23 +10,38 @@ import { exhibitionStatus } from '@/utils/exhibition';
  * components receive complete, render-ready props.
  */
 
-/** Every image in the queries uses `IMAGE_FRAGMENT`, so they share this shape. */
-type SanityImage = NonNullable<HOME_PAGE_QUERY_RESULT>['hero']['image'] | null;
+/**
+ * Every image in the queries uses `IMAGE_FIELDS`, so they share this shape.
+ * Alt text is optional on gallery images (empty → the caller supplies one).
+ */
+type SanityImage =
+  | (Omit<NonNullable<HOME_PAGE_QUERY_RESULT>['hero']['image'], 'alt'> & { alt?: string | null })
+  | null;
 
 type SanityExhibitionCard = NonNullable<HOME_PAGE_QUERY_RESULT>['exhibitions'][number];
 
 export function toMedia(image: SanityImage | undefined): Media | undefined {
   if (!image?.asset) return undefined;
-  const { hotspot, asset } = image;
+  const { hotspot, asset, crop } = image;
+  const dimensions = asset.metadata?.dimensions;
+  // Visible size after the editor's crop (crop values are fractions trimmed from each side).
+  const width = dimensions?.width
+    ? Math.round(dimensions.width * (1 - (crop?.left ?? 0) - (crop?.right ?? 0)))
+    : undefined;
+  const height = dimensions?.height
+    ? Math.round(dimensions.height * (1 - (crop?.top ?? 0) - (crop?.bottom ?? 0)))
+    : undefined;
   return {
     // `urlFor` applies the editor's crop; Next.js handles resizing and formats.
     src: urlFor({ asset, crop: image.crop ?? undefined, hotspot: hotspot ?? undefined }).url(),
-    alt: image.alt,
+    alt: image.alt ?? '',
     blurDataURL: asset.metadata?.lqip ?? undefined,
     objectPosition:
       hotspot?.x !== undefined && hotspot.y !== undefined
         ? `${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%`
         : undefined,
+    width,
+    height,
   };
 }
 
@@ -51,8 +66,9 @@ export function toExhibition(
     title: exhibition.title,
     slug: exhibition.slug,
     href: `/exhibition/${exhibition.slug}`,
-    venue: exhibition.venue ?? undefined,
-    city: exhibition.city ?? undefined,
+    // Trim so stray spaces typed in the Studio don't show ("Fux , Hamburg").
+    venue: exhibition.venue?.trim() || undefined,
+    city: exhibition.city?.trim() || undefined,
     startDate: exhibition.startDate,
     endDate,
     status: exhibitionStatus(exhibition.startDate, endDate, today),

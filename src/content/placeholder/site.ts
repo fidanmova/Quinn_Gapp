@@ -14,3 +14,13 @@ export const placeholderStatement = {
   text: 'Exploring the intersection of art, human experience and technology.',
   cta: { label: 'Selected work', href: '/#exhibition' },
 };
+
+/**
+ * Heading for the home page Art & Exhibitions section. In Sanity: the
+ * Art & Exhibitions page's title and intro.
+ */
+export const placeholderExhibitionsSection = {
+  eyebrow: 'Art & Exhibitions',
+  heading: 'Gaze of indifference',
+  intro: 'Current, upcoming and past exhibitions.',
+};

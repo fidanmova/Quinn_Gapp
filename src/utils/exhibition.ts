@@ -14,7 +14,7 @@ export function exhibitionStatus(
 export const statusLabels: Record<ExhibitionStatus, string> = {
   current: 'Now on view',
   upcoming: 'Upcoming',
-  past: 'Past exhibition',
+  past: 'Exhibition',
 };
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'UTC' });

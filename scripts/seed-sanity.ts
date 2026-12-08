@@ -16,7 +16,11 @@ import { getCliClient } from 'sanity/cli';
 
 import { SITE_SECTIONS, sectionPageId } from '../src/config/sections';
 import { initialNavigationDocuments } from '../src/content/placeholder/navigation';
-import { placeholderSiteIdentity, placeholderStatement } from '../src/content/placeholder/site';
+import {
+  placeholderExhibitionsSection,
+  placeholderSiteIdentity,
+  placeholderStatement,
+} from '../src/content/placeholder/site';
 
 const dryRun = process.argv.includes('--dry-run');
 const writeToken = process.env.SANITY_API_WRITE_TOKEN;
@@ -29,6 +33,11 @@ const pageDefaults: Partial<Record<string, Record<string, unknown>>> = {
   // Bio heading + intro appear in the home page statement band.
   bio: { title: placeholderStatement.heading, intro: placeholderStatement.text },
   'selected-work': { cta: { _type: 'link', ...placeholderStatement.cta } },
+  // Title + intro are the heading of the home page Art & Exhibitions section.
+  exhibition: {
+    title: placeholderExhibitionsSection.heading,
+    intro: placeholderExhibitionsSection.intro,
+  },
 };
 
 const sectionPages = SITE_SECTIONS.flatMap((section) =>

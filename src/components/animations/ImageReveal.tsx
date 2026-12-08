@@ -11,6 +11,8 @@ type ImageRevealProps = {
   /** Sizing/aspect classes; the frame clips its content. */
   className?: string;
   delay?: number;
+  /** Inline frame styles, e.g. `aspectRatio` from the image's own proportions. */
+  style?: CSSProperties;
   /**
    * `mount` — plays on load via CSS keyframes (starts at first paint, no hydration wait).
    * `inView` — plays via Motion when scrolled into view.
@@ -29,12 +31,13 @@ export function ImageReveal({
   children,
   className,
   delay = 0,
+  style,
   trigger = 'inView',
 }: ImageRevealProps) {
   if (trigger === 'mount') {
     const timing = { '--reveal-delay': `${delay}s` } as CSSProperties;
     return (
-      <div className={cn('relative overflow-hidden', className)}>
+      <div className={cn('relative overflow-hidden', className)} style={style}>
         <div
           className="absolute inset-0 animate-reveal-sweep overflow-hidden [--reveal-from:100%]"
           style={timing}
@@ -55,6 +58,7 @@ export function ImageReveal({
   return (
     <m.div
       className={cn('relative overflow-hidden', className)}
+      style={style}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.25 }}

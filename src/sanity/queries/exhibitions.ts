@@ -16,7 +16,18 @@ export const EXHIBITION_QUERY = defineQuery(`*[${EXHIBITION_FILTER} && slug.curr
     ...,
     _type == "mediaImage" => { ${IMAGE_FIELDS} }
   },
-  "gallery": gallery[]{ _key, ${IMAGE_FIELDS} }
+  "gallery": gallery[]{
+    _key,
+    _type,
+    _type == "galleryImage" => { ${IMAGE_FIELDS}, caption },
+    _type == "galleryVideo" => {
+      url,
+      caption,
+      "file": file.asset->{ url, mimeType },
+      "poster": poster{ ${IMAGE_FIELDS} }
+    }
+  },
+  "posterPdf": posterPdf.asset->{ url, originalFilename, size }
 }`);
 
 export const EXHIBITION_SLUGS_QUERY = defineQuery(

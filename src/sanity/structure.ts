@@ -22,6 +22,7 @@ const sectionCollections: Partial<Record<SectionKey, { type: string; title: stri
     { type: 'testimonial', title: 'Testimonials' },
     { type: 'insight', title: 'Insights' },
   ],
+  exhibition: [{ type: 'exhibition', title: 'All exhibitions' }],
   publications: [{ type: 'publication', title: 'Publications' }],
   films: [{ type: 'film', title: 'Films' }],
 };
@@ -47,51 +48,17 @@ const fixedDocument = (S: StructureBuilder, title: string, type: string, id: str
     .icon(DocumentIcon)
     .child(S.document().schemaType(type).documentId(id).title(title));
 
-/**
- * Exhibitions: everything, plus Current / Upcoming / Archive views derived from
- * the dates (evaluated when the Studio loads).
- */
-const exhibitionLists = (S: StructureBuilder): ListItemBuilder[] => {
-  const today = new Date().toISOString().slice(0, 10);
-  const view = (id: string, title: string, filter: string) =>
-    S.listItem()
-      .id(id)
-      .title(title)
-      .icon(CalendarIcon)
-      .child(
-        S.documentTypeList('exhibition')
-          .title(title)
-          .filter(`_type == "exhibition" && ${filter}`)
-          .params({ today })
-          .defaultOrdering([{ field: 'startDate', direction: 'desc' }]),
-      );
-
-  return [
-    S.documentTypeListItem('exhibition').title('All exhibitions'),
-    view(
-      'exhibitions-current',
-      'Current',
-      'startDate <= $today && (!defined(endDate) || endDate >= $today)',
-    ),
-    view('exhibitions-upcoming', 'Upcoming', 'startDate > $today'),
-    view('exhibitions-archive', 'Archive', 'defined(endDate) && endDate < $today'),
-  ];
-};
-
 /** One folder per site section: its page, then its entries. */
 const sectionFolder = (S: StructureBuilder, section: Section): ListItemBuilder => {
   const page =
     section.key === 'home'
       ? fixedDocument(S, 'Home page', 'homePage', 'homePage')
       : fixedDocument(S, `${section.title} page`, 'sectionPage', sectionPageId(section.key));
-  const collections =
-    section.key === 'exhibition'
-      ? exhibitionLists(S)
-      : (sectionCollections[section.key] ?? []).map(({ type, title }) => {
-          const item = S.documentTypeListItem(type).title(title);
-          const icon = homeIcons[type];
-          return icon ? item.icon(icon) : item;
-        });
+  const collections = (sectionCollections[section.key] ?? []).map(({ type, title }) => {
+    const item = S.documentTypeListItem(type).title(title);
+    const icon = homeIcons[type];
+    return icon ? item.icon(icon) : item;
+  });
 
   return S.listItem()
     .title(section.title)

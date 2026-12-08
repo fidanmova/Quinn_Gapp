@@ -14,6 +14,9 @@ export type Media = {
   blurDataURL?: string;
   /** CSS `object-position`, derived from the Sanity hotspot. */
   objectPosition?: string;
+  /** Intrinsic size after any editor crop, for natural-ratio frames. Static imports carry their own. */
+  width?: number;
+  height?: number;
 };
 
 export type Link = {
@@ -73,10 +76,26 @@ export type RichTextImage = { _type: 'richTextImage'; _key: string; media: Media
  */
 export type RichTextContent = ({ _type: string; _key: string } | RichTextImage)[];
 
+/** One item in an exhibition gallery row. */
+export type GalleryItem =
+  | { kind: 'image'; id: string; media: Media; caption?: string }
+  | {
+      kind: 'video';
+      id: string;
+      caption?: string;
+      /** YouTube/Vimeo embed URL (privacy-friendly domains). */
+      embedUrl?: string;
+      /** Uploaded video file. */
+      file?: { url: string; mimeType?: string };
+      poster?: Media;
+    };
+
 /** Exhibition page: card data plus the long-form content. */
 export type ExhibitionDetail = Exhibition & {
   body: RichTextContent;
-  gallery: (Media & { id: string })[];
+  gallery: GalleryItem[];
+  /** Downloadable poster, when one is uploaded. */
+  posterPdf?: { url: string; filename: string; sizeLabel?: string };
 };
 
 export type Service = {
