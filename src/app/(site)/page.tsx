@@ -1,9 +1,9 @@
 import { ClosingCta } from '@/components/sections/ClosingCta';
-import { Clients } from '@/components/sections/Clients';
 import { Exhibitions } from '@/components/sections/Exhibitions';
 import { Hero } from '@/components/sections/Hero';
 import { Insights } from '@/components/sections/Insights';
 import { Photography } from '@/components/sections/Photography';
+import { Publications } from '@/components/sections/Publications';
 import { Services } from '@/components/sections/Services';
 import { Statement } from '@/components/sections/Statement';
 import { Section } from '@/components/ui/Section';
@@ -23,9 +23,9 @@ export default async function HomePage() {
       {page.statement && <Statement statement={page.statement} />}
       {page.exhibitions && <Exhibitions exhibitions={page.exhibitions} />}
       {page.services && <Services services={page.services} />}
-      {(page.clients || hasPhotography) && (
+      {(page.publications || hasPhotography) && (
         <Section tone="dark" className="space-y-28 section-y md:space-y-40">
-          {page.clients && <Clients clients={page.clients} />}
+          {page.publications && <Publications publications={page.publications} />}
           {page.photography && hasPhotography && <Photography photographs={page.photography} />}
         </Section>
       )}

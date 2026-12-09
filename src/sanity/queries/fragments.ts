@@ -56,6 +56,9 @@ export const GALLERY_FIELDS = /* groq */ `_key,
     "poster": poster{ ${IMAGE_FIELDS} }
   }`;
 
+/** Publications that can be shown: published with a name and a page address. */
+export const PUBLICATION_FILTER = /* groq */ `_type == "publication" && defined(name) && defined(slug.current)`;
+
 /** Photo collections that can be shown: published with a URL and a cover photo. */
 export const PHOTO_COLLECTION_FILTER = /* groq */ `_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)`;
 

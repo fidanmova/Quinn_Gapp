@@ -231,8 +231,9 @@ export const placeholderHomePage: HomePage = {
     items: [],
     cta: { label: 'All digital products', href: '/digital-design' },
   },
-  clients: {
-    eyebrow: 'Clients',
+  // Sample text and names until the Publications page / publications are filled in Sanity.
+  publications: {
+    eyebrow: 'Publications',
     heading: 'In good company.',
     intro: 'Long partnerships with teams building what comes next.',
     items: [

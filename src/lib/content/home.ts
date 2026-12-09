@@ -9,7 +9,7 @@ import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
 import { HOME_PAGE_QUERY } from '@/sanity/queries';
 import type { HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
-import type { DigitalProduct, Exhibition, HomePage, Insight } from '@/types/content';
+import type { DigitalProduct, Exhibition, HomePage, Insight, Publication } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
 import { placeholderDigitalProductCards } from './digitalProducts';
@@ -39,7 +39,7 @@ export async function getHomePage(): Promise<HomePage> {
 
 /** Sanity sections that are present and complete enough to render. */
 type CmsHomePage = Partial<
-  Omit<HomePage, 'hero' | 'exhibitions' | 'statement' | 'services' | 'insights'>
+  Omit<HomePage, 'hero' | 'exhibitions' | 'statement' | 'services' | 'insights' | 'publications'>
 > & {
   hero?: Partial<HomePage['hero']>;
   /** Each part falls back on its own (Bio page text, Selected work button). */
@@ -53,6 +53,9 @@ type CmsHomePage = Partial<
   /** Films section text (home page) and its entries (film documents) fall back independently. */
   insights?: Omit<NonNullable<HomePage['insights']>, 'items'>;
   films?: Insight[];
+  /** Publications section: each text (Publications page) and the names fall back on their own. */
+  publicationsHeader?: { eyebrow?: string; heading?: string; intro?: string };
+  publicationEntries?: Publication[];
 };
 
 function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
@@ -93,7 +96,12 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       ...services,
       items: cms.digitalProducts?.length ? cms.digitalProducts : placeholderDigitalProductCards,
     },
-    clients: cms.clients ?? fallback.clients,
+    publications: fallback.publications && {
+      eyebrow: cms.publicationsHeader?.eyebrow || fallback.publications.eyebrow,
+      heading: cms.publicationsHeader?.heading || fallback.publications.heading,
+      intro: cms.publicationsHeader?.intro || fallback.publications.intro,
+      items: cms.publicationEntries?.length ? cms.publicationEntries : fallback.publications.items,
+    },
     // Photography comes only from Sanity (no placeholder): the section is hidden until projects are added.
     photography: cms.photography,
     insights: filmsSection && {
@@ -106,7 +114,7 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
 
 function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
   const heroImage = toMedia(data.hero?.image);
-  const { hero, services, clients, insights } = data;
+  const { hero, services, insights } = data;
 
   const servicesImage = toMedia(services?.image);
   const latestFilms = compact(
@@ -159,19 +167,18 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
             cta: toLink(services.cta),
           }
         : undefined,
-    clients:
-      clients && clients.items?.length
-        ? {
-            eyebrow: clients.eyebrow ?? undefined,
-            heading: clients.heading,
-            intro: clients.intro ?? undefined,
-            items: clients.items.map((client) => ({
-              id: client._id,
-              name: client.name,
-              logo: toMedia(client.logo),
-            })),
-          }
-        : undefined,
+    publicationsHeader: data.publicationSection
+      ? {
+          eyebrow: data.publicationSection.title || undefined,
+          heading: data.publicationSection.homeHeading || undefined,
+          intro: data.publicationSection.intro || undefined,
+        }
+      : undefined,
+    publicationEntries: data.publications.map((publication) => ({
+      id: publication._id,
+      name: publication.name,
+      href: `/publications/${publication.slug}`,
+    })),
     photography: compact(
       data.photography?.map((photo) => {
         const image = toMedia(photo.image);

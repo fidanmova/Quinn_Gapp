@@ -21,18 +21,34 @@ export const sectionPage = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'homeHeading',
+      title: 'Home page heading',
+      type: 'string',
+      description:
+        'The large heading of the home page Publications section, e.g. "In good company." The title above is the small label over it, the introduction the text under it.',
+      // Only the Publications page feeds a home page section with its own heading.
+      hidden: ({ document }) => !document?._id.endsWith('page-publications'),
+    }),
+    defineField({
       name: 'intro',
       type: 'text',
       rows: 3,
       description: 'Short introduction under the heading.',
     }),
-    defineField({ name: 'heroImage', title: 'Header image', type: 'mediaImage' }),
+    defineField({
+      name: 'heroImage',
+      title: 'Header image',
+      type: 'mediaImage',
+      // The Publications page only feeds the home page section, which has no image.
+      hidden: ({ document }) => Boolean(document?._id.endsWith('page-publications')),
+    }),
     defineField({
       name: 'cta',
       title: 'Button',
       type: 'link',
       description:
         'Optional button. On "Selected work" this is the button in the home page statement band.',
+      hidden: ({ document }) => Boolean(document?._id.endsWith('page-publications')),
     }),
     bodyField,
     defineField({

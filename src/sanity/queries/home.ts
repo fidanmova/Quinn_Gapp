@@ -7,6 +7,7 @@ import {
   EXHIBITION_CARD_FRAGMENT,
   EXHIBITION_FILTER,
   PHOTO_COLLECTION_FILTER,
+  PUBLICATION_FILTER,
   IMAGE_FRAGMENT,
   LINK_FRAGMENT,
 } from './fragments';
@@ -25,12 +26,15 @@ export const HOME_PAGE_QUERY = defineQuery(`*[_type == "homePage" && _id == "hom
   },
   // Digital Design section entries: the first four digital products.
   "digitalProducts": *[${DIGITAL_PRODUCT_FILTER}] | ${DIGITAL_PRODUCT_ORDER}[0...4]${DIGITAL_PRODUCT_CARD_FRAGMENT},
-  clients {
-    eyebrow,
-    heading,
-    intro,
-    "items": items[]->{ _id, name, "logo": logo${IMAGE_FRAGMENT} }
+  // Publications section: text from the Publications page, names/logos in the order dragged in the Studio.
+  "publicationSection": *[_id == "page-publications"][0]{ title, homeHeading, intro },
+  "publications": *[${PUBLICATION_FILTER}] | order(orderRank asc, _createdAt desc){
+    _id,
+    name,
+    "slug": slug.current
   },
+
+
   // Photography section: every published project, in the order dragged in the Studio.
   "photography": *[${PHOTO_COLLECTION_FILTER}] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image${IMAGE_FRAGMENT} },
   insights { eyebrow, heading, "cta": cta${LINK_FRAGMENT} },

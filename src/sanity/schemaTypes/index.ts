@@ -1,6 +1,5 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
-import { client } from './documents/client';
 import { digitalProduct } from './documents/digitalProduct';
 import { exhibition } from './documents/exhibition';
 import { film } from './documents/film';
@@ -31,7 +30,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   homePage,
   sectionPage,
   // Home page content
-  client,
   // Section entries
   publication,
   exhibition,

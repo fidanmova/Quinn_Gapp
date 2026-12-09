@@ -10,6 +10,9 @@
 /** Home page Photography section anchor; the "Film & Photography" menu item scrolls there. */
 export const PHOTOGRAPHY_ANCHOR = 'photography';
 
+/** Home page Publications section anchor; the "Publications" menu item scrolls there. */
+export const PUBLICATIONS_ANCHOR = 'publications';
+
 export const SITE_SECTIONS = [
   { key: 'home', title: 'Home', href: '/', inMenu: true },
   // Holds the home page's "Selected work" button (label + link); no menu item.
@@ -17,7 +20,8 @@ export const SITE_SECTIONS = [
   // Exhibitions live on the home page; the menu scrolls there. Detail pages: /exhibition/<slug>.
   { key: 'exhibition', title: 'Art & Exhibitions', href: '/#exhibition', inMenu: true },
   { key: 'digital-design', title: 'Digital Design', href: '/digital-design', inMenu: true },
-  { key: 'publications', title: 'Publications', href: '/publications', inMenu: true },
+  // The menu scrolls to the home page Publications section.
+  { key: 'publications', title: 'Publications', href: `/#${PUBLICATIONS_ANCHOR}`, inMenu: true },
   // The menu scrolls to the home page Photography section (Films follows it).
   { key: 'films', title: 'Film & Photography', href: `/#${PHOTOGRAPHY_ANCHOR}`, inMenu: true },
   { key: 'bio', title: 'Bio', href: '/bio', inMenu: true },

@@ -54,19 +54,6 @@ export const homePage = defineType({
       ],
     }),
     defineField({
-      name: 'clients',
-      type: 'object',
-      fields: [
-        ...sectionHeader,
-        defineField({ name: 'intro', type: 'string' }),
-        defineField({
-          name: 'items',
-          type: 'array',
-          of: [{ type: 'reference', to: [{ type: 'client' }] }],
-        }),
-      ],
-    }),
-    defineField({
       name: 'insights',
       title: 'Films',
       type: 'object',

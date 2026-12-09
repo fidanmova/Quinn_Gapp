@@ -119,11 +119,49 @@ export type DigitalProductDetail = DigitalProduct & {
   body: RichTextContent;
 };
 
-export type Client = {
+/** A name in the home page Publications section. */
+export type Publication = {
   id: string;
+  /** e.g. "About Refugees, by Refugees - Photography Exhibition". */
   name: string;
-  /** Monochrome logo; when absent, the name is set as a typographic wordmark. */
-  logo?: Media;
+  /** Its page, `/publications/<slug>` (sample names have none). */
+  href?: string;
+};
+
+/** A material published about a publication, listed on its page. */
+export type PublishedMaterial = {
+  id: string;
+  /** e.g. "STERN | 48/21 | 2021". */
+  source?: string;
+  title: string;
+  /** Where to read it (external). */
+  href?: string;
+};
+
+/** A pasted link, resolved for display (see `toEmbeddedLink`). */
+export type EmbeddedLink = {
+  url: string;
+  /** e.g. "witnesschange.org". */
+  host: string;
+  /** Page title, when it could be read. */
+  title?: string;
+  /** Set when it can be shown on the site; otherwise it is shown as a card. */
+  embedUrl?: string;
+  /** `player`: YouTube/Vimeo/Figma player. `page`: the page itself, framed. */
+  kind?: 'player' | 'page';
+};
+
+/** Publication page: its links (shown on the page) and published materials. */
+export type PublicationDetail = {
+  id: string;
+  /** e.g. "EXHIBITIONS/COLLABORATIONS". */
+  label?: string;
+  /** e.g. "RE-ACT! Heinrich Boell Stiftung Thessaloniki // GREECE | 30/06/2022 - 05/07/2022". */
+  subtitle?: string;
+  name: string;
+  slug: string;
+  links: EmbeddedLink[];
+  articles: PublishedMaterial[];
 };
 
 /** A photography project, as shown in the home page Photography section. */
@@ -215,11 +253,12 @@ export type HomePage = {
     items: DigitalProduct[];
     cta?: Link;
   };
-  clients?: {
+  /** Text from the Publications page, names/logos from publication documents. */
+  publications?: {
     eyebrow?: string;
     heading: string;
     intro?: string;
-    items: Client[];
+    items: Publication[];
   };
   photography?: Photograph[];
   insights?: {
