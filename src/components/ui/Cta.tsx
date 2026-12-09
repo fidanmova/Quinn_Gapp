@@ -5,8 +5,11 @@ import { cn } from '@/utils/cn';
 
 import { ArrowIcon } from './ArrowIcon';
 
-/** `outline-ink` is for use on the accent background, where an accent border would vanish. */
-type Variant = 'outline' | 'outline-ink' | 'text';
+/**
+ * `outline-ink` is for use on the accent background, where an accent border would vanish.
+ * `solid` is a lime fill for the one primary action on dark sections.
+ */
+type Variant = 'outline' | 'outline-ink' | 'solid' | 'text';
 
 type CommonProps = {
   children: ReactNode;
@@ -44,6 +47,8 @@ export function Cta(props: CtaProps) {
       'min-h-12 border border-accent px-6 py-3 text-foreground hover:border-lime hover:bg-lime hover:text-ink group-hover/card:border-lime group-hover/card:bg-lime group-hover/card:text-ink',
     variant === 'outline-ink' &&
       'min-h-12 border border-ink px-6 py-3 text-ink hover:bg-ink hover:text-paper',
+    variant === 'solid' &&
+      'min-h-12 border border-lime bg-lime px-6 py-3 text-ink hover:bg-transparent hover:text-foreground',
     variant === 'text' && 'py-2 text-foreground',
     className,
   );
@@ -103,6 +108,7 @@ function SlidingArrow({ tone }: { tone: Variant }) {
   const color = {
     outline: 'text-accent group-hover/cta:text-ink group-hover/card:text-ink',
     'outline-ink': 'text-ink group-hover/cta:text-paper',
+    solid: 'text-ink group-hover/cta:text-lime',
     text: 'text-accent',
   }[tone];
   const motionClasses = 'absolute inset-0 size-4 transition-transform duration-500 ease-out';

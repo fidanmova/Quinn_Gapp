@@ -30,6 +30,21 @@ export const EXHIBITION_CARD_FRAGMENT = /* groq */ `{
 /** Exhibitions that can be shown: published with a URL and a cover image. */
 export const EXHIBITION_FILTER = /* groq */ `_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)`;
 
+/** What a digital product card needs (home page, /digital-design). */
+export const DIGITAL_PRODUCT_CARD_FRAGMENT = /* groq */ `{
+  _id,
+  title,
+  "slug": slug.current,
+  tagline,
+  excerpt
+}`;
+
+/** Digital products that can be shown: published with a URL and a Figma link. */
+export const DIGITAL_PRODUCT_FILTER = /* groq */ `_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)`;
+
+/** Position first, then newest. */
+export const DIGITAL_PRODUCT_ORDER = /* groq */ `order(coalesce(sortOrder, 1000) asc, _createdAt desc)`;
+
 /**
  * Navigation tree, three levels deep (see `MAX_NAV_DEPTH`). Hidden items — and
  * everything beneath them — are filtered out here, server-side. `enabled != false`

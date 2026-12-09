@@ -8,7 +8,7 @@ import type { ExhibitionDetail, GalleryItem } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 import { toEmbedUrl } from '@/utils/video';
 
-import { compact, toExhibition, toMedia } from './map';
+import { compact, toExhibition, toMedia, toRichText } from './map';
 import { getToday } from './today';
 
 /**
@@ -30,13 +30,7 @@ export async function getExhibition(slug: string): Promise<ExhibitionDetail | un
     if (data && card) {
       return {
         ...card,
-        body: compact(
-          data.body?.map((block) => {
-            if (block._type !== 'mediaImage') return block;
-            const media = toMedia(block);
-            return media ? { _type: 'richTextImage' as const, _key: block._key, media } : undefined;
-          }),
-        ),
+        body: toRichText(data.body),
         posterPdf: data.posterPdf?.url
           ? {
               // `?dl=` makes the Sanity CDN send it as a download with this filename.

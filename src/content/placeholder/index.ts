@@ -203,7 +203,7 @@ export const placeholderExhibitions: PlaceholderExhibition[] = [
 ];
 
 /** Re-exported for the data layer; defined image-free in ./site so the seed can use it. */
-export { placeholderExhibitionsSection } from './site';
+export { placeholderDigitalProducts, placeholderExhibitionsSection } from './site';
 
 export const placeholderHomePage: HomePage = {
   hero: {
@@ -227,29 +227,9 @@ export const placeholderHomePage: HomePage = {
       src: servicesTeardown,
       alt: 'Components of a disassembled camera laid out in a precise grid',
     },
-    items: [
-      {
-        id: 'placeholder-strategy',
-        title: 'Strategy & foresight',
-        summary: 'Research, future scenarios and product roadmaps grounded in real behaviour.',
-      },
-      {
-        id: 'placeholder-industrial',
-        title: 'Industrial design',
-        summary: 'Form, materials and manufacturing intent for physical products at scale.',
-      },
-      {
-        id: 'placeholder-digital',
-        title: 'Digital experience',
-        summary: 'Interfaces, services and software that make complex hardware feel simple.',
-      },
-      {
-        id: 'placeholder-engineering',
-        title: 'Engineering & prototyping',
-        summary: 'Mechanical, electrical and model-shop work to prove ideas early and often.',
-      },
-    ],
-    cta: { label: 'Digital design', href: '/digital-design' },
+    // Filled by `getHomePage` from the digital products.
+    items: [],
+    cta: { label: 'All digital products', href: '/digital-design' },
   },
   clients: {
     eyebrow: 'Clients',

@@ -1,13 +1,13 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
 import { client } from './documents/client';
+import { digitalProduct } from './documents/digitalProduct';
 import { exhibition } from './documents/exhibition';
 import { film } from './documents/film';
 import { homePage } from './documents/homePage';
 import { insight } from './documents/insight';
 import { publication } from './documents/publication';
 import { sectionPage } from './documents/sectionPage';
-import { service } from './documents/service';
 import { siteSettings } from './documents/siteSettings';
 import { testimonial } from './documents/testimonial';
 import { closingPanel } from './objects/closingPanel';
@@ -33,7 +33,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   homePage,
   sectionPage,
   // Home page content
-  service,
   client,
   testimonial,
   insight,
@@ -41,6 +40,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   publication,
   exhibition,
   film,
+  digitalProduct,
   // Objects
   link,
   mediaImage,

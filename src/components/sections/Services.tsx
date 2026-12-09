@@ -2,13 +2,15 @@ import { ImageReveal } from '@/components/animations/ImageReveal';
 import { Reveal } from '@/components/animations/Reveal';
 import { Cta } from '@/components/ui/Cta';
 import { Eyebrow } from '@/components/ui/Eyebrow';
+import { IndexCard } from '@/components/ui/IndexCard';
 import { MediaImage } from '@/components/ui/MediaImage';
 import { Section } from '@/components/ui/Section';
 import type { HomePage } from '@/types/content';
+import { cn } from '@/utils/cn';
 
 type ServicesProps = { services: NonNullable<HomePage['services']> };
 
-/** Text panel overlapping a large image, then the capabilities as a ruled index. */
+/** Digital Design: text panel overlapping a large image, then the digital products as a ruled index (each links to its page). */
 export function Services({ services }: ServicesProps) {
   return (
     <Section tone="light" className="section-y">
@@ -34,18 +36,22 @@ export function Services({ services }: ServicesProps) {
         </div>
 
         {services.items.length > 0 && (
-          <ol className="mt-20 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
-            {services.items.map((service, index) => (
-              <Reveal
-                as="li"
-                key={service.id}
-                delay={index * 0.08}
-                className="relative border-t border-foreground pt-6"
-              >
-                <span aria-hidden="true" className="absolute -top-px left-0 h-0.5 w-12 bg-accent" />
-                <p className="text-label text-muted">{String(index + 1).padStart(2, '0')}</p>
-                <h3 className="mt-4 font-serif text-title-sm">{service.title}</h3>
-                <p className="mt-3 whitespace-pre-line text-muted">{service.summary}</p>
+          <ol
+            className={cn(
+              'mt-20 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-28',
+              services.items.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4',
+            )}
+          >
+            {services.items.map((product, index) => (
+              <Reveal as="li" key={product.id} delay={index * 0.08}>
+                <IndexCard
+                  href={product.href}
+                  index={index + 1}
+                  title={product.title}
+                  meta={product.tagline}
+                  summary={product.excerpt}
+                  ctaLabel="View prototype"
+                />
               </Reveal>
             ))}
           </ol>

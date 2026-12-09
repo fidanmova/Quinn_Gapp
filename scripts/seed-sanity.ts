@@ -1,7 +1,8 @@
 /**
  * Creates the initial Sanity content structure:
  * - Site settings with the main navigation (Home … Contact),
- * - one Section page per menu section (Publications, Exhibition, …).
+ * - one Section page per menu section (Publications, Exhibition, …),
+ * - the digital products (Digital Design folder).
  *
  * Safe to re-run: documents are only created if missing and the navigation is
  * only set if empty — nothing editors changed is overwritten.
@@ -17,6 +18,7 @@ import { getCliClient } from 'sanity/cli';
 import { SITE_SECTIONS, sectionPageId } from '../src/config/sections';
 import { initialNavigationDocuments } from '../src/content/placeholder/navigation';
 import {
+  placeholderDigitalProducts,
   placeholderExhibitionsSection,
   placeholderSiteIdentity,
   placeholderStatement,
@@ -53,9 +55,24 @@ const sectionPages = SITE_SECTIONS.flatMap((section) =>
       ],
 );
 
+const digitalProducts = placeholderDigitalProducts.map((product, index) => ({
+  _id: `digitalProduct-${product.slug}`,
+  _type: 'digitalProduct',
+  title: product.title,
+  slug: { _type: 'slug', current: product.slug },
+  tagline: product.tagline,
+  excerpt: product.excerpt,
+  figmaUrl: product.figmaUrl,
+  sortOrder: index + 1,
+}));
+
 async function main() {
   const { projectId, dataset } = client.config();
-  const ids = ['siteSettings', ...sectionPages.map((page) => page._id)];
+  const ids = [
+    'siteSettings',
+    ...sectionPages.map((page) => page._id),
+    ...digitalProducts.map((product) => product._id),
+  ];
   const existing = new Set(
     await client.fetch<string[]>('*[_id in $ids]._id', { ids }, { perspective: 'raw' }),
   );
@@ -72,6 +89,7 @@ async function main() {
       patch.setIfMissing({ navigation: initialNavigationDocuments() }),
     );
   for (const page of sectionPages) transaction.createIfNotExists(page);
+  for (const product of digitalProducts) transaction.createIfNotExists(product);
 
   console.log(`Sanity project ${projectId} / dataset ${dataset}${dryRun ? ' (dry run)' : ''}`);
   console.log(
@@ -84,6 +102,12 @@ async function main() {
   for (const page of sectionPages) {
     console.log(
       `  Section page ${page._id}: ${existing.has(page._id) ? 'exists, kept' : 'create'}`,
+    );
+  }
+
+  for (const product of digitalProducts) {
+    console.log(
+      `  Digital product ${product._id}: ${existing.has(product._id) ? 'exists, kept' : 'create'}`,
     );
   }
 

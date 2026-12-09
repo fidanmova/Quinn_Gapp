@@ -4,6 +4,7 @@ import { CommentIcon } from '@sanity/icons/Comment';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
+import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import { UserIcon } from '@sanity/icons/User';
 import { VideoIcon } from '@sanity/icons/Video';
 import { UsersIcon } from '@sanity/icons/Users';
@@ -17,7 +18,6 @@ type Section = (typeof SITE_SECTIONS)[number];
 /** Entry collections shown inside each section folder, after its page. */
 const sectionCollections: Partial<Record<SectionKey, { type: string; title: string }[]>> = {
   home: [
-    { type: 'service', title: 'Digital design' },
     { type: 'client', title: 'Clients' },
     { type: 'testimonial', title: 'Testimonials' },
     { type: 'insight', title: 'Insights' },
@@ -25,11 +25,13 @@ const sectionCollections: Partial<Record<SectionKey, { type: string; title: stri
   exhibition: [{ type: 'exhibition', title: 'All exhibitions' }],
   publications: [{ type: 'publication', title: 'Publications' }],
   films: [{ type: 'film', title: 'Films' }],
+  'digital-design': [{ type: 'digitalProduct', title: 'Digital products' }],
 };
 
 const sectionIcons: Partial<Record<SectionKey, ComponentType>> = {
   home: HomeIcon,
   exhibition: CalendarIcon,
+  'digital-design': MobileDeviceIcon,
   films: VideoIcon,
   bio: UserIcon,
   contact: EnvelopeIcon,

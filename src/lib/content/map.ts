@@ -1,8 +1,8 @@
 import 'server-only';
 
 import { urlFor } from '@/sanity/lib/image';
-import type { HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
-import type { Exhibition, Link, Media } from '@/types/content';
+import type { EXHIBITION_QUERY_RESULT, HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
+import type { DigitalProduct, Exhibition, Link, Media, RichTextContent } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
 /**
@@ -19,6 +19,11 @@ type SanityImage =
   | null;
 
 type SanityExhibitionCard = NonNullable<HOME_PAGE_QUERY_RESULT>['exhibitions'][number];
+
+type SanityDigitalProductCard = NonNullable<HOME_PAGE_QUERY_RESULT>['digitalProducts'][number];
+
+/** `richText` fields project the same way in every query (see `EXHIBITION_QUERY`). */
+type SanityRichText = NonNullable<EXHIBITION_QUERY_RESULT>['body'];
 
 export function toMedia(image: SanityImage | undefined): Media | undefined {
   if (!image?.asset) return undefined;
@@ -75,6 +80,29 @@ export function toExhibition(
     excerpt: exhibition.excerpt ?? undefined,
     image,
   };
+}
+
+/** Digital product card data. */
+export function toDigitalProduct(product: SanityDigitalProductCard): DigitalProduct {
+  return {
+    id: product._id,
+    title: product.title,
+    slug: product.slug,
+    href: `/digital-design/${product.slug}`,
+    tagline: product.tagline?.trim() || undefined,
+    excerpt: product.excerpt ?? undefined,
+  };
+}
+
+/** Rich text blocks, with inline images resolved to the site's image model. */
+export function toRichText(blocks: SanityRichText | null | undefined): RichTextContent {
+  return compact(
+    blocks?.map((block) => {
+      if (block._type !== 'mediaImage') return block;
+      const media = toMedia(block);
+      return media ? { _type: 'richTextImage' as const, _key: block._key, media } : undefined;
+    }),
+  );
 }
 
 /** Drops `undefined` entries left by mappers that skip incomplete documents. */

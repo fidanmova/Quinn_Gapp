@@ -1,6 +1,9 @@
 import { defineQuery } from 'next-sanity';
 
 import {
+  DIGITAL_PRODUCT_CARD_FRAGMENT,
+  DIGITAL_PRODUCT_FILTER,
+  DIGITAL_PRODUCT_ORDER,
   EXHIBITION_CARD_FRAGMENT,
   EXHIBITION_FILTER,
   IMAGE_FRAGMENT,
@@ -17,9 +20,10 @@ export const HOME_PAGE_QUERY = defineQuery(`*[_type == "homePage" && _id == "hom
     heading,
     intro,
     "image": image${IMAGE_FRAGMENT},
-    "items": items[]->{ _id, title, summary },
     "cta": cta${LINK_FRAGMENT}
   },
+  // Digital Design section entries: the first four digital products.
+  "digitalProducts": *[${DIGITAL_PRODUCT_FILTER}] | ${DIGITAL_PRODUCT_ORDER}[0...4]${DIGITAL_PRODUCT_CARD_FRAGMENT},
   clients {
     eyebrow,
     heading,

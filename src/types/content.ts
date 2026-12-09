@@ -98,10 +98,25 @@ export type ExhibitionDetail = Exhibition & {
   posterPdf?: { url: string; filename: string; sizeLabel?: string };
 };
 
-export type Service = {
+/** A digital design project (Figma prototype), as listed. */
+export type DigitalProduct = {
   id: string;
   title: string;
-  summary: string;
+  slug: string;
+  /** `/digital-design/<slug>` */
+  href: string;
+  /** What it is in a few words, e.g. "Safety Map App". */
+  tagline?: string;
+  excerpt?: string;
+};
+
+/** Digital product page: card data plus the prototype and long-form text. */
+export type DigitalProductDetail = DigitalProduct & {
+  /** The Figma link as shared (opens Figma). */
+  figmaUrl: string;
+  /** Figma's embed player URL; undefined if the link isn't a supported Figma URL. */
+  embedUrl?: string;
+  body: RichTextContent;
 };
 
 export type Client = {
@@ -188,7 +203,8 @@ export type HomePage = {
     heading: string;
     intro?: string;
     image: Media;
-    items: Service[];
+    /** Filled automatically from digital products (by position, max 4). */
+    items: DigitalProduct[];
     cta?: Link;
   };
   clients?: {

@@ -43,17 +43,13 @@ export const homePage = defineType({
     defineField({
       name: 'services',
       title: 'Digital design',
+      description:
+        'Heading, image and button. The projects listed under it are the first four Digital products (Digital Design folder).',
       type: 'object',
       fields: [
         ...sectionHeader,
         defineField({ name: 'intro', type: 'text', rows: 3 }),
         defineField({ name: 'image', type: 'mediaImage', validation: (r) => r.required() }),
-        defineField({
-          name: 'items',
-          type: 'array',
-          of: [{ type: 'reference', to: [{ type: 'service' }] }],
-          validation: (r) => r.max(6),
-        }),
         defineField({ name: 'cta', type: 'link' }),
       ],
     }),

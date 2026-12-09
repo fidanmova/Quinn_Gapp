@@ -9,10 +9,11 @@ import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
 import { HOME_PAGE_QUERY } from '@/sanity/queries';
 import type { HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
-import type { Exhibition, HomePage } from '@/types/content';
+import type { DigitalProduct, Exhibition, HomePage } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
-import { compact, toExhibition, toLink, toMedia } from './map';
+import { placeholderDigitalProductCards } from './digitalProducts';
+import { compact, toDigitalProduct, toExhibition, toLink, toMedia } from './map';
 import { getToday } from './today';
 
 type SanityHomePage = NonNullable<HOME_PAGE_QUERY_RESULT>;
@@ -37,13 +38,16 @@ export async function getHomePage(): Promise<HomePage> {
 }
 
 /** Sanity sections that are present and complete enough to render. */
-type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions' | 'statement'>> & {
+type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions' | 'statement' | 'services'>> & {
   hero?: Partial<HomePage['hero']>;
   /** Each part falls back on its own (Bio page text, Selected work button). */
   statement?: Partial<NonNullable<HomePage['statement']>>;
   /** Heading/intro (Exhibition page) and entries fall back independently. */
   exhibitionsHeader?: { heading?: string; intro?: string };
   exhibitionEntries?: Exhibition[];
+  /** Section text (home page) and its entries (digital products) fall back independently. */
+  services?: Omit<NonNullable<HomePage['services']>, 'items'>;
+  digitalProducts?: DigitalProduct[];
 };
 
 function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
@@ -54,6 +58,8 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
         ...exhibition,
         status: exhibitionStatus(exhibition.startDate, exhibition.endDate, today),
       }));
+
+  const services = cms.services ?? fallback.services;
 
   return {
     hero: {
@@ -74,7 +80,10 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       lead,
       items: items.slice(0, 4),
     },
-    services: cms.services ?? fallback.services,
+    services: services && {
+      ...services,
+      items: cms.digitalProducts?.length ? cms.digitalProducts : placeholderDigitalProductCards,
+    },
     clients: cms.clients ?? fallback.clients,
     testimonials: cms.testimonials?.length ? cms.testimonials : fallback.testimonials,
     statistics: cms.statistics ?? fallback.statistics,
@@ -123,6 +132,7 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
           intro: data.exhibitionSection.intro ?? undefined,
         }
       : undefined,
+    digitalProducts: data.digitalProducts.map(toDigitalProduct),
     exhibitionEntries: compact(
       data.exhibitions.map((exhibition) => toExhibition(exhibition, today)),
     ),
@@ -133,11 +143,6 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
             heading: services.heading,
             intro: services.intro ?? undefined,
             image: servicesImage,
-            items: (services.items ?? []).map((item) => ({
-              id: item._id,
-              title: item.title,
-              summary: item.summary,
-            })),
             cta: toLink(services.cta),
           }
         : undefined,
