@@ -26,6 +26,11 @@ export function Photography({ photographs }: { photographs: Photograph[] }) {
   const current = photographs[index];
   if (!current) return null;
   const { image } = current;
+  // The frame is square: portrait photos without a focus point (Studio hotspot)
+  // keep their upper part — usually the faces — instead of the middle.
+  const isPortrait = Boolean(image.width && image.height && image.height > image.width);
+  const framed =
+    image.objectPosition || !isPortrait ? image : { ...image, objectPosition: '50% 15%' };
 
   return (
     <div className="container-page">
@@ -49,7 +54,7 @@ export function Photography({ photographs }: { photographs: Photograph[] }) {
               {/* Same destination as the title link; hidden from the tab order to avoid a duplicate stop. */}
               <Link href={current.href} tabIndex={-1} aria-hidden="true" className="group/img">
                 <MediaImage
-                  media={image}
+                  media={framed}
                   sizes="(min-width: 1200px) 45vw, (min-width: 900px) 66vw, 100vw"
                   className="transition-transform duration-[1.2s] ease-out group-hover/img:scale-[1.04]"
                 />
