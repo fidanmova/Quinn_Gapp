@@ -219,7 +219,7 @@ export const placeholderHomePage: HomePage = {
   },
   statement: placeholderStatement,
   services: {
-    eyebrow: 'Services',
+    eyebrow: 'Digital Design',
     heading: 'From first principles to the factory floor.',
     intro:
       'We work across the whole arc of a product — research, concept, engineering and launch — so ideas survive contact with reality.',
@@ -249,7 +249,7 @@ export const placeholderHomePage: HomePage = {
         summary: 'Mechanical, electrical and model-shop work to prove ideas early and often.',
       },
     ],
-    cta: { label: 'Our services', href: '/services' },
+    cta: { label: 'Digital design', href: '/digital-design' },
   },
   clients: {
     eyebrow: 'Clients',

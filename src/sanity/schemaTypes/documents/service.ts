@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export const service = defineType({
   name: 'service',
-  title: 'Service',
+  title: 'Digital design item',
   type: 'document',
   fields: [
     defineField({ name: 'title', type: 'string', validation: (rule) => rule.required() }),

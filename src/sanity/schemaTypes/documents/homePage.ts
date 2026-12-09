@@ -42,6 +42,7 @@ export const homePage = defineType({
     }),
     defineField({
       name: 'services',
+      title: 'Digital design',
       type: 'object',
       fields: [
         ...sectionHeader,

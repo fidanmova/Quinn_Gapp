@@ -17,7 +17,7 @@ type Section = (typeof SITE_SECTIONS)[number];
 /** Entry collections shown inside each section folder, after its page. */
 const sectionCollections: Partial<Record<SectionKey, { type: string; title: string }[]>> = {
   home: [
-    { type: 'service', title: 'Services' },
+    { type: 'service', title: 'Digital design' },
     { type: 'client', title: 'Clients' },
     { type: 'testimonial', title: 'Testimonials' },
     { type: 'insight', title: 'Insights' },
