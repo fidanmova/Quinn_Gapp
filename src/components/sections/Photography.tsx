@@ -70,13 +70,13 @@ export function Photography({ photographs }: { photographs: Photograph[] }) {
                 exit={{ opacity: 0, y: -8 }}
                 transition={fade}
               >
-                {current.details && <p className="mb-4 text-label text-muted">{current.details}</p>}
+                {current.quote && <p className="mb-4 text-label text-muted">{current.title}</p>}
                 <h2 className="font-serif text-quote text-balance">
                   <Link
                     href={current.href}
                     className="transition-colors duration-500 hover:text-accent"
                   >
-                    {current.title}
+                    {current.quote ?? current.title}
                   </Link>
                 </h2>
                 {current.caption && (

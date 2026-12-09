@@ -5,9 +5,9 @@ import { GALLERY_FIELDS, IMAGE_FIELDS, IMAGE_FRAGMENT, PHOTO_COLLECTION_FILTER }
 export const PHOTO_COLLECTION_QUERY =
   defineQuery(`*[${PHOTO_COLLECTION_FILTER} && slug.current == $slug][0]{
   _id,
-  title,
+  name,
+  quote,
   "slug": slug.current,
-  details,
   caption,
   "image": image${IMAGE_FRAGMENT},
   body[]{
@@ -18,5 +18,5 @@ export const PHOTO_COLLECTION_QUERY =
 }`);
 
 export const PHOTO_COLLECTION_SLUGS_QUERY = defineQuery(
-  `*[${PHOTO_COLLECTION_FILTER}].slug.current`,
+  `*[${PHOTO_COLLECTION_FILTER}] | order(orderRank asc, _createdAt desc).slug.current`,
 );

@@ -31,7 +31,8 @@ export const HOME_PAGE_QUERY = defineQuery(`*[_type == "homePage" && _id == "hom
     intro,
     "items": items[]->{ _id, name, "logo": logo${IMAGE_FRAGMENT} }
   },
-  "photography": photography[]->[${PHOTO_COLLECTION_FILTER}]{ _id, title, "slug": slug.current, caption, details, "image": image${IMAGE_FRAGMENT} },
+  // Photography section: every published project, in the order dragged in the Studio.
+  "photography": *[${PHOTO_COLLECTION_FILTER}] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image${IMAGE_FRAGMENT} },
   insights { eyebrow, heading, "cta": cta${LINK_FRAGMENT} },
   closing[]{ heading, text, "cta": cta${LINK_FRAGMENT} },
   // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.

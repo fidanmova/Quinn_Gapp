@@ -58,35 +58,3 @@ export const placeholderDigitalProducts = [
       'https://www.figma.com/proto/X0EDkoH0H7PFNnv10Wyoo6/Totsy-App?page-id=462%3A939&node-id=462-970&viewport=433%2C448%2C0.09&t=UtnroHYu1eqOjT1z-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=462%3A941&show-proto-sidebar=1',
   },
 ];
-
-/**
- * Home page Photography section, in order. `npm run seed` creates them in
- * Sanity (without images: upload each photo in the Studio); until then the
- * site shows them with sample images.
- */
-export const placeholderPhotography: {
-  key: string;
-  details: string;
-  title: string;
-  caption?: string;
-}[] = [
-  {
-    key: 'earthquake-town',
-    details: 'Documentary | Photojournalism',
-    title: '“I regret that it takes a life to learn how to live” (Jonathan Safran Foer)',
-    caption:
-      'A photo documentary about a town whereas the residents were forced to stay after a devastating earthquake. They re-built their homes and hopes to survive.',
-  },
-  {
-    key: '1000-dreams',
-    details: '1000 Dreams Project | 2021',
-    title: '1000 Dreams',
-    caption:
-      '1000 Dreams seeks to change prevailing refugee narratives through a storytelling project that tells the stories of 1000 refugees across Europe.',
-  },
-  {
-    key: 'portraits-close-up',
-    details: 'Portraits | Close up',
-    title: '“You are far, yet so close.”',
-  },
-];

@@ -94,7 +94,8 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       items: cms.digitalProducts?.length ? cms.digitalProducts : placeholderDigitalProductCards,
     },
     clients: cms.clients ?? fallback.clients,
-    photography: cms.photography?.length ? cms.photography : fallback.photography,
+    // Photography comes only from Sanity (no placeholder): the section is hidden until projects are added.
+    photography: cms.photography,
     insights: filmsSection && {
       ...filmsSection,
       items: cms.films?.length ? cms.films : filmsSection.items,
@@ -177,13 +178,13 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
         return image
           ? {
               id: photo._id,
-              title: photo.title,
+              title: photo.name,
+              quote: photo.quote?.trim() || undefined,
               slug: photo.slug,
               href: `/photography/${photo.slug}`,
               // Alt text falls back to the title.
-              image: { ...image, alt: image.alt || photo.title },
+              image: { ...image, alt: image.alt || photo.name },
               caption: photo.caption ?? undefined,
-              details: photo.details?.trim() || undefined,
             }
           : undefined;
       }),

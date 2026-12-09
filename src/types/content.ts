@@ -126,18 +126,20 @@ export type Client = {
   logo?: Media;
 };
 
-/** A photo collection, as shown in the home page Photography section. */
+/** A photography project, as shown in the home page Photography section. */
 export type Photograph = {
   id: string;
+  /** Project name, e.g. "Documentary | Photojournalism". */
   title: string;
+  /** Optional quote, shown large on the home page. */
+  quote?: string;
   slug: string;
   /** `/photography/<slug>` */
   href: string;
   /** Cover photo. */
   image: Media;
+  /** Short description. */
   caption?: string;
-  /** Category line, e.g. "Documentary | Photojournalism". */
-  details?: string;
 };
 
 /** Photo collection page: card data plus the project text and all photos. */

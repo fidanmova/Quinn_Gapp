@@ -57,7 +57,7 @@ export const GALLERY_FIELDS = /* groq */ `_key,
   }`;
 
 /** Photo collections that can be shown: published with a URL and a cover photo. */
-export const PHOTO_COLLECTION_FILTER = /* groq */ `_type == "photoCollection" && defined(slug.current) && defined(image.asset)`;
+export const PHOTO_COLLECTION_FILTER = /* groq */ `_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)`;
 
 /**
  * Navigation tree, three levels deep (see `MAX_NAV_DEPTH`). Hidden items — and

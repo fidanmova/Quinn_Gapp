@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { placeholderHomePage } from '@/content/placeholder';
 import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
 import { PHOTO_COLLECTION_QUERY, PHOTO_COLLECTION_SLUGS_QUERY } from '@/sanity/queries';
@@ -9,8 +8,7 @@ import type { PhotoCollectionDetail } from '@/types/content';
 import { toGallery, toMedia, toRichText } from './map';
 
 /**
- * Photo collection pages. Sanity first; the placeholder collections (real
- * texts, sample photos) keep their pages until real ones are published.
+ * Photography project pages, from Sanity only (no placeholder content).
  */
 export async function getPhotoCollection(slug: string): Promise<PhotoCollectionDetail | undefined> {
   if (isSanityConfigured) {
@@ -24,23 +22,22 @@ export async function getPhotoCollection(slug: string): Promise<PhotoCollectionD
     if (data && image) {
       return {
         id: data._id,
-        title: data.title,
+        title: data.name,
+        quote: data.quote?.trim() || undefined,
         slug: data.slug,
         href: `/photography/${data.slug}`,
-        image: { ...image, alt: image.alt || data.title },
+        image: { ...image, alt: image.alt || data.name },
         caption: data.caption ?? undefined,
-        details: data.details?.trim() || undefined,
         body: toRichText(data.body),
-        gallery: toGallery(data.gallery, data.title),
+        gallery: toGallery(data.gallery, data.name),
       };
     }
   }
 
-  const placeholder = placeholderHomePage.photography?.find((photo) => photo.slug === slug);
-  return placeholder && { ...placeholder, body: [], gallery: [] };
+  return undefined;
 }
 
-/** Slugs to prerender: every published collection, plus placeholders while they're shown. */
+/** Slugs to prerender: every published project. */
 export async function getPhotoCollectionSlugs(): Promise<string[]> {
   const fromSanity = isSanityConfigured
     ? ((
@@ -51,6 +48,5 @@ export async function getPhotoCollectionSlugs(): Promise<string[]> {
         })
       ).data ?? [])
     : [];
-  const placeholders = placeholderHomePage.photography?.map((photo) => photo.slug) ?? [];
-  return [...new Set([...fromSanity, ...placeholders])];
+  return fromSanity;
 }

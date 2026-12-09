@@ -19,17 +19,7 @@ import projectTransit from './images/project-transit-hub.jpg';
 import servicesTeardown from './images/services-teardown.jpg';
 import testimonialStudio from './images/testimonial-studio.jpg';
 import { initialNavigation } from './navigation';
-import { placeholderPhotography, placeholderSiteIdentity, placeholderStatement } from './site';
-
-/** Stand-ins for the Photography section until the real photographs are in Sanity. */
-const samplePhotos = [
-  {
-    src: testimonialStudio,
-    alt: 'Three people silhouetted against a city skyline through tall windows',
-  },
-  { src: projectRail, alt: 'Train passing at speed, blurred in motion' },
-  { src: projectLight, alt: 'Ring of light traced in the dark with sparks' },
-] as const;
+import { placeholderSiteIdentity, placeholderStatement } from './site';
 
 export const placeholderSiteSettings: SiteSettings = {
   ...placeholderSiteIdentity,
@@ -260,14 +250,6 @@ export const placeholderHomePage: HomePage = {
       'Atlas Energy',
     ].map((name) => ({ id: `placeholder-${name.toLowerCase().replace(/\s+/g, '-')}`, name })),
   },
-  // Real texts with sample images until the photographs are uploaded in Sanity.
-  photography: placeholderPhotography.map(({ key, ...photo }, index) => ({
-    id: `placeholder-photo-${key}`,
-    slug: key,
-    href: `/photography/${key}`,
-    ...photo,
-    image: samplePhotos[index % samplePhotos.length] ?? samplePhotos[0],
-  })),
   insights: {
     eyebrow: 'Films',
     heading: 'Notes from the studio.',

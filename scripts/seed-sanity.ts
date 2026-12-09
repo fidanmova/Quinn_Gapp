@@ -2,9 +2,7 @@
  * Creates the initial Sanity content structure:
  * - Site settings with the main navigation (Home … Contact),
  * - one Section page per menu section (Publications, Exhibition, …),
- * - the digital products (Digital Design folder),
- * - the photographs' texts (Film & Photography folder; upload the images in the Studio)
- *   and their order on the home page (only if Home page → Photography is empty).
+ * - the digital products (Digital Design folder).
  *
  * Safe to re-run: documents are only created if missing and the navigation is
  * only set if empty — nothing editors changed is overwritten.
@@ -22,7 +20,6 @@ import { initialNavigationDocuments } from '../src/content/placeholder/navigatio
 import {
   placeholderDigitalProducts,
   placeholderExhibitionsSection,
-  placeholderPhotography,
   placeholderSiteIdentity,
   placeholderStatement,
 } from '../src/content/placeholder/site';
@@ -69,20 +66,12 @@ const digitalProducts = placeholderDigitalProducts.map((product, index) => ({
   sortOrder: index + 1,
 }));
 
-const photographs = placeholderPhotography.map(({ key, ...photo }) => ({
-  _id: `photoCollection-${key}`,
-  _type: 'photoCollection',
-  slug: { _type: 'slug', current: key },
-  ...photo,
-}));
-
 async function main() {
   const { projectId, dataset } = client.config();
   const ids = [
     'siteSettings',
     ...sectionPages.map((page) => page._id),
     ...digitalProducts.map((product) => product._id),
-    ...photographs.map((photo) => photo._id),
   ];
   const existing = new Set(
     await client.fetch<string[]>('*[_id in $ids]._id', { ids }, { perspective: 'raw' }),
@@ -101,16 +90,6 @@ async function main() {
     );
   for (const page of sectionPages) transaction.createIfNotExists(page);
   for (const product of digitalProducts) transaction.createIfNotExists(product);
-  for (const photo of photographs) transaction.createIfNotExists(photo);
-  transaction.createIfNotExists({ _id: 'homePage', _type: 'homePage' }).patch('homePage', (patch) =>
-    patch.setIfMissing({
-      photography: photographs.map((photo) => ({
-        _type: 'reference',
-        _key: photo._id,
-        _ref: photo._id,
-      })),
-    }),
-  );
 
   console.log(`Sanity project ${projectId} / dataset ${dataset}${dryRun ? ' (dry run)' : ''}`);
   console.log(
@@ -129,12 +108,6 @@ async function main() {
   for (const product of digitalProducts) {
     console.log(
       `  Digital product ${product._id}: ${existing.has(product._id) ? 'exists, kept' : 'create'}`,
-    );
-  }
-
-  for (const photo of photographs) {
-    console.log(
-      `  Photo collection ${photo._id}: ${existing.has(photo._id) ? 'exists, kept' : 'create'}`,
     );
   }
 

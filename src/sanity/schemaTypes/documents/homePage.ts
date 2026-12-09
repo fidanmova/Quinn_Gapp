@@ -67,13 +67,6 @@ export const homePage = defineType({
       ],
     }),
     defineField({
-      name: 'photography',
-      description:
-        'Photo collections shown in the Photography section, in this order (Film & Photography folder → Photography). Each links to its own page.',
-      type: 'array',
-      of: [{ type: 'reference', to: [{ type: 'photoCollection' }] }],
-    }),
-    defineField({
       name: 'insights',
       title: 'Films',
       type: 'object',

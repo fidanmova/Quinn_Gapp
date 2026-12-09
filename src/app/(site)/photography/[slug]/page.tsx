@@ -8,7 +8,6 @@ import { RichText } from '@/components/ui/RichText';
 import { Section } from '@/components/ui/Section';
 import { PHOTOGRAPHY_ANCHOR } from '@/config/sections';
 import { getPhotoCollection, getPhotoCollectionSlugs } from '@/lib/content/photography';
-import type { PhotoCollectionDetail } from '@/types/content';
 
 /**
  * Photo collection page (`/photography/<slug>`): the project name and text in
@@ -16,7 +15,10 @@ import type { PhotoCollectionDetail } from '@/types/content';
  */
 export async function generateStaticParams() {
   const slugs = await getPhotoCollectionSlugs();
-  return slugs.map((slug) => ({ slug }));
+  // Cache Components needs at least one param to build. Until projects exist in
+  // Sanity, prerender a reserved slug (it renders as not found); real projects
+  // render on first visit and are prerendered on the next build.
+  return (slugs.length ? slugs : ['_none']).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -24,7 +26,7 @@ export async function generateMetadata({
 }: PageProps<'/photography/[slug]'>): Promise<Metadata> {
   const collection = await getPhotoCollection((await params).slug);
   if (!collection) return {};
-  const title = projectName(collection);
+  const title = collection.title;
   return {
     title,
     description: collection.caption,
@@ -32,13 +34,11 @@ export async function generateMetadata({
   };
 }
 
-/** The page heading: the project's category line ("Documentary | Photojournalism"), else its title. */
-const projectName = (collection: PhotoCollectionDetail) => collection.details || collection.title;
-
 export default async function PhotoCollectionPage({ params }: PageProps<'/photography/[slug]'>) {
   const collection = await getPhotoCollection((await params).slug);
   if (!collection) notFound();
-  const hasText = Boolean(collection.caption) || collection.body.length > 0;
+  // The short description is for the home page only; here just the project text.
+  const hasText = collection.body.length > 0;
 
   return (
     <article>
@@ -49,7 +49,7 @@ export default async function PhotoCollectionPage({ params }: PageProps<'/photog
             <p className="text-label">Photography</p>
             <TextReveal
               as="h1"
-              text={projectName(collection)}
+              text={collection.title}
               trigger="mount"
               delay={0.1}
               className="mt-4 font-serif text-headline-lg font-semibold text-balance text-accent"
@@ -57,13 +57,7 @@ export default async function PhotoCollectionPage({ params }: PageProps<'/photog
           </div>
           {hasText && (
             <div className="col-span-12 max-w-xl animate-reveal-fade text-muted [--reveal-delay:0.3s] lg:col-span-5">
-              {collection.caption && <p className="whitespace-pre-line">{collection.caption}</p>}
-              {collection.body.length > 0 && (
-                <RichText
-                  value={collection.body}
-                  className={collection.caption ? 'mt-4' : undefined}
-                />
-              )}
+              <RichText value={collection.body} />
             </div>
           )}
         </div>

@@ -58,7 +58,7 @@ export default async function DigitalProductPage({ params }: PageProps<'/digital
               {product.excerpt && (
                 <p className="max-w-xl whitespace-pre-line text-muted">{product.excerpt}</p>
               )}
-              <Cta href={product.figmaUrl} variant="solid" className="mt-5">
+              <Cta href={product.figmaUrl} className="mt-5">
                 Open in Figma
               </Cta>
             </div>

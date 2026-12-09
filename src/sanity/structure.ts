@@ -3,25 +3,37 @@ import { CogIcon } from '@sanity/icons/Cog';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
+import { ImagesIcon } from '@sanity/icons/Images';
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
 import { UserIcon } from '@sanity/icons/User';
 import { VideoIcon } from '@sanity/icons/Video';
 import { UsersIcon } from '@sanity/icons/Users';
+import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
 import type { ComponentType } from 'react';
-import type { ListItemBuilder, StructureBuilder, StructureResolver } from 'sanity/structure';
+import type {
+  ListItemBuilder,
+  StructureBuilder,
+  StructureResolver,
+  StructureResolverContext,
+} from 'sanity/structure';
 
 import { SITE_SECTIONS, sectionPageId, type SectionKey } from '../config/sections';
 
 type Section = (typeof SITE_SECTIONS)[number];
 
-/** Entry collections shown inside each section folder, after its page. */
-const sectionCollections: Partial<Record<SectionKey, { type: string; title: string }[]>> = {
+/**
+ * Entry collections shown inside each section folder, after its page.
+ * `orderable`: a drag-and-drop list; the site uses that order (`orderRank`).
+ */
+type Collection = { type: string; title: string; orderable?: boolean };
+
+const sectionCollections: Partial<Record<SectionKey, Collection[]>> = {
   home: [{ type: 'client', title: 'Clients' }],
   exhibition: [{ type: 'exhibition', title: 'All exhibitions' }],
   publications: [{ type: 'publication', title: 'Publications' }],
   films: [
     { type: 'film', title: 'Films' },
-    { type: 'photoCollection', title: 'Photography' },
+    { type: 'photoCollection', title: 'Photography projects', orderable: true },
   ],
   'digital-design': [{ type: 'digitalProduct', title: 'Digital products' }],
 };
@@ -48,12 +60,19 @@ const fixedDocument = (S: StructureBuilder, title: string, type: string, id: str
     .child(S.document().schemaType(type).documentId(id).title(title));
 
 /** One folder per site section: its page, then its entries. */
-const sectionFolder = (S: StructureBuilder, section: Section): ListItemBuilder => {
+const sectionFolder = (
+  S: StructureBuilder,
+  context: StructureResolverContext,
+  section: Section,
+): ListItemBuilder => {
   const page =
     section.key === 'home'
       ? fixedDocument(S, 'Home page', 'homePage', 'homePage')
       : fixedDocument(S, `${section.title} page`, 'sectionPage', sectionPageId(section.key));
-  const collections = (sectionCollections[section.key] ?? []).map(({ type, title }) => {
+  const collections = (sectionCollections[section.key] ?? []).map(({ type, title, orderable }) => {
+    if (orderable) {
+      return orderableDocumentListDeskItem({ type, title, icon: ImagesIcon, S, context });
+    }
     const item = S.documentTypeListItem(type).title(title);
     const icon = homeIcons[type];
     return icon ? item.icon(icon) : item;
@@ -74,11 +93,11 @@ const sectionFolder = (S: StructureBuilder, section: Section): ListItemBuilder =
  * Studio desk: one folder per menu section (same order as the site), then
  * global Site settings, where the navigation itself is edited.
  */
-export const structure: StructureResolver = (S) =>
+export const structure: StructureResolver = (S, context) =>
   S.list()
     .title('Content')
     .items([
-      ...SITE_SECTIONS.map((section) => sectionFolder(S, section)),
+      ...SITE_SECTIONS.map((section) => sectionFolder(S, context, section)),
       S.divider(),
       S.listItem()
         .title('Site settings')
