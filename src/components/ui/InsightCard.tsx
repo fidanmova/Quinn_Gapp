@@ -46,9 +46,11 @@ export function InsightCard({ insight, variant = 'feature', sizes, className }: 
       <div className={cn(isFeature && 'mt-6 md:mt-8')}>
         <p className="flex flex-wrap gap-x-3 text-label text-muted">
           <span className="text-foreground">{insight.category}</span>
-          <time dateTime={insight.publishedAt}>
-            {dateFormatter.format(new Date(insight.publishedAt))}
-          </time>
+          {insight.publishedAt && (
+            <time dateTime={insight.publishedAt}>
+              {dateFormatter.format(new Date(insight.publishedAt))}
+            </time>
+          )}
         </p>
         <h3
           id={titleId}
@@ -62,7 +64,7 @@ export function InsightCard({ insight, variant = 'feature', sizes, className }: 
         >
           {insight.title}
         </h3>
-        {isFeature && (
+        {isFeature && insight.excerpt && (
           <p className="mt-3 max-w-xl whitespace-pre-line text-muted">{insight.excerpt}</p>
         )}
       </div>

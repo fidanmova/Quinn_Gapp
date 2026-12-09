@@ -2,8 +2,16 @@ import 'server-only';
 
 import { urlFor } from '@/sanity/lib/image';
 import type { EXHIBITION_QUERY_RESULT, HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
-import type { DigitalProduct, Exhibition, Link, Media, RichTextContent } from '@/types/content';
+import type {
+  DigitalProduct,
+  Exhibition,
+  GalleryItem,
+  Link,
+  Media,
+  RichTextContent,
+} from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
+import { toEmbedUrl } from '@/utils/video';
 
 /**
  * Sanity → view-model mappers. Every nullable CMS value is resolved here so
@@ -24,6 +32,9 @@ type SanityDigitalProductCard = NonNullable<HOME_PAGE_QUERY_RESULT>['digitalProd
 
 /** `richText` fields project the same way in every query (see `EXHIBITION_QUERY`). */
 type SanityRichText = NonNullable<EXHIBITION_QUERY_RESULT>['body'];
+
+/** Galleries project the same way in every query (`GALLERY_FIELDS`). */
+type SanityGallery = NonNullable<EXHIBITION_QUERY_RESULT>['gallery'];
 
 export function toMedia(image: SanityImage | undefined): Media | undefined {
   if (!image?.asset) return undefined;
@@ -101,6 +112,42 @@ export function toRichText(blocks: SanityRichText | null | undefined): RichTextC
       if (block._type !== 'mediaImage') return block;
       const media = toMedia(block);
       return media ? { _type: 'richTextImage' as const, _key: block._key, media } : undefined;
+    }),
+  );
+}
+
+/**
+ * Gallery row items. Items without media are skipped; images without alt
+ * text are described from `title` ("<title>, gallery image n").
+ */
+export function toGallery(items: SanityGallery | null | undefined, title: string): GalleryItem[] {
+  let imageNumber = 0;
+  return compact(
+    items?.map((item): GalleryItem | undefined => {
+      if (item._type === 'galleryVideo') {
+        const embedUrl = item.url ? toEmbedUrl(item.url) : undefined;
+        const file = item.file?.url
+          ? { url: item.file.url, mimeType: item.file.mimeType ?? undefined }
+          : undefined;
+        if (!embedUrl && !file) return undefined;
+        return {
+          kind: 'video',
+          id: item._key,
+          caption: item.caption ?? undefined,
+          embedUrl,
+          file,
+          poster: toMedia(item.poster),
+        };
+      }
+      const media = toMedia(item);
+      if (!media) return undefined;
+      imageNumber += 1;
+      return {
+        kind: 'image',
+        id: item._key,
+        caption: item.caption ?? undefined,
+        media: { ...media, alt: media.alt || `${title}, gallery image ${imageNumber}` },
+      };
     }),
   );
 }

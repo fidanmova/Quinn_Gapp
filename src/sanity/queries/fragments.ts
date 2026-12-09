@@ -45,6 +45,20 @@ export const DIGITAL_PRODUCT_FILTER = /* groq */ `_type == "digitalProduct" && d
 /** Position first, then newest. */
 export const DIGITAL_PRODUCT_ORDER = /* groq */ `order(coalesce(sortOrder, 1000) asc, _createdAt desc)`;
 
+/** Gallery items (images, embedded or uploaded videos), for splicing into a projection. */
+export const GALLERY_FIELDS = /* groq */ `_key,
+  _type,
+  _type == "galleryImage" => { ${IMAGE_FIELDS}, caption },
+  _type == "galleryVideo" => {
+    url,
+    caption,
+    "file": file.asset->{ url, mimeType },
+    "poster": poster{ ${IMAGE_FIELDS} }
+  }`;
+
+/** Photo collections that can be shown: published with a URL and a cover photo. */
+export const PHOTO_COLLECTION_FILTER = /* groq */ `_type == "photoCollection" && defined(slug.current) && defined(image.asset)`;
+
 /**
  * Navigation tree, three levels deep (see `MAX_NAV_DEPTH`). Hidden items — and
  * everything beneath them — are filtered out here, server-side. `enabled != false`

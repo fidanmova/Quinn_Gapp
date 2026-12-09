@@ -2,59 +2,64 @@
 
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { ImageReveal } from '@/components/animations/ImageReveal';
+import { Cta } from '@/components/ui/Cta';
+import { Eyebrow } from '@/components/ui/Eyebrow';
 import { MediaImage } from '@/components/ui/MediaImage';
 import { motion } from '@/config/design-tokens';
-import type { Testimonial } from '@/types/content';
+import { PHOTOGRAPHY_ANCHOR } from '@/config/sections';
+import type { Photograph } from '@/types/content';
 import { cn } from '@/utils/cn';
 
 const fade = { duration: motion.duration.base, ease: motion.ease.out };
 
 /**
- * One testimonial at a time: image left, quote panel cut into it. Visitors
- * switch quotes with the pager (no auto-rotation, so reading is never interrupted).
+ * One photo collection at a time: cover photo left, text panel cut into it.
+ * Visitors switch collections with the pager (no auto-rotation); the photo,
+ * title and button open the collection's page.
  */
-export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
+export function Photography({ photographs }: { photographs: Photograph[] }) {
   const [index, setIndex] = useState(0);
-  const current = testimonials[index];
+  const current = photographs[index];
   if (!current) return null;
-  const image = current.image ?? testimonials.find((t) => t.image)?.image;
+  const { image } = current;
 
   return (
     <div className="container-page">
       <section
-        className="grid-editorial items-center"
+        id={PHOTOGRAPHY_ANCHOR}
+        // Keep the section clear of the fixed header when jumped to from the menu.
+        className="grid-editorial scroll-mt-24 items-center md:scroll-mt-32"
         aria-roledescription="carousel"
-        aria-label="Testimonials"
+        aria-label="Photography"
       >
-        {image && (
-          <ImageReveal className="col-span-12 aspect-square md:col-span-8 lg:col-span-6 lg:col-start-1 lg:row-start-1">
-            <AnimatePresence initial={false}>
-              <m.div
-                key={current.id}
-                className="absolute inset-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={fade}
-              >
+        <ImageReveal className="col-span-12 aspect-square md:col-span-8 lg:col-span-6 lg:col-start-1 lg:row-start-1">
+          <AnimatePresence initial={false}>
+            <m.div
+              key={current.id}
+              className="absolute inset-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={fade}
+            >
+              {/* Same destination as the title link; hidden from the tab order to avoid a duplicate stop. */}
+              <Link href={current.href} tabIndex={-1} aria-hidden="true" className="group/img">
                 <MediaImage
                   media={image}
                   sizes="(min-width: 1200px) 45vw, (min-width: 900px) 66vw, 100vw"
+                  className="transition-transform duration-[1.2s] ease-out group-hover/img:scale-[1.04]"
                 />
-              </m.div>
-            </AnimatePresence>
-          </ImageReveal>
-        )}
+              </Link>
+            </m.div>
+          </AnimatePresence>
+        </ImageReveal>
 
-        <div
-          className={cn(
-            'relative z-10 col-span-12 bg-background pt-10 md:col-span-10 lg:row-start-1 lg:py-16 lg:pl-12',
-            image ? 'lg:col-span-7 lg:col-start-6' : 'lg:col-span-10 lg:col-start-2',
-          )}
-        >
+        <div className="relative z-10 col-span-12 bg-background pt-10 md:col-span-10 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:py-16 lg:pl-12">
+          <Eyebrow>Photography</Eyebrow>
           <div aria-live="polite" className="grid">
             <AnimatePresence initial={false} mode="popLayout">
               <m.div
@@ -65,28 +70,37 @@ export function Testimonials({ testimonials }: { testimonials: Testimonial[] }) 
                 exit={{ opacity: 0, y: -8 }}
                 transition={fade}
               >
-                <figure>
-                  <blockquote className="font-serif text-quote">
-                    {/* Hanging opening quote keeps the text block's left edge clean. */}
-                    <p className="-indent-[0.42em] whitespace-pre-line">“{current.quote}”</p>
-                  </blockquote>
-                  <figcaption className="mt-8">
-                    <p className="text-label">{current.author}</p>
-                    <p className="mt-1 text-label text-muted">{current.role}</p>
-                  </figcaption>
-                </figure>
+                {current.details && <p className="mb-4 text-label text-muted">{current.details}</p>}
+                <h2 className="font-serif text-quote text-balance">
+                  <Link
+                    href={current.href}
+                    className="transition-colors duration-500 hover:text-accent"
+                  >
+                    {current.title}
+                  </Link>
+                </h2>
+                {current.caption && (
+                  <p className="mt-6 max-w-xl whitespace-pre-line text-muted">{current.caption}</p>
+                )}
+                <Cta
+                  href={current.href}
+                  className="mt-8"
+                  aria-label={`View collection: ${current.title}`}
+                >
+                  View collection
+                </Cta>
               </m.div>
             </AnimatePresence>
           </div>
 
-          {testimonials.length > 1 && (
-            <div className="mt-10 flex gap-2" role="group" aria-label="Choose testimonial">
-              {testimonials.map((testimonial, i) => (
+          {photographs.length > 1 && (
+            <div className="mt-10 flex gap-2" role="group" aria-label="Choose photograph">
+              {photographs.map((photo, i) => (
                 <button
-                  key={testimonial.id}
+                  key={photo.id}
                   type="button"
                   onClick={() => setIndex(i)}
-                  aria-label={`Testimonial ${i + 1} of ${testimonials.length}: ${testimonial.author}`}
+                  aria-label={`Photograph ${i + 1} of ${photographs.length}: ${photo.title}`}
                   aria-current={i === index}
                   className="group flex size-11 items-center justify-center"
                 >

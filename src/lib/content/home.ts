@@ -9,7 +9,7 @@ import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
 import { HOME_PAGE_QUERY } from '@/sanity/queries';
 import type { HOME_PAGE_QUERY_RESULT } from '@/sanity/types';
-import type { DigitalProduct, Exhibition, HomePage } from '@/types/content';
+import type { DigitalProduct, Exhibition, HomePage, Insight } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
 import { placeholderDigitalProductCards } from './digitalProducts';
@@ -38,7 +38,9 @@ export async function getHomePage(): Promise<HomePage> {
 }
 
 /** Sanity sections that are present and complete enough to render. */
-type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions' | 'statement' | 'services'>> & {
+type CmsHomePage = Partial<
+  Omit<HomePage, 'hero' | 'exhibitions' | 'statement' | 'services' | 'insights'>
+> & {
   hero?: Partial<HomePage['hero']>;
   /** Each part falls back on its own (Bio page text, Selected work button). */
   statement?: Partial<NonNullable<HomePage['statement']>>;
@@ -48,6 +50,9 @@ type CmsHomePage = Partial<Omit<HomePage, 'hero' | 'exhibitions' | 'statement' |
   /** Section text (home page) and its entries (digital products) fall back independently. */
   services?: Omit<NonNullable<HomePage['services']>, 'items'>;
   digitalProducts?: DigitalProduct[];
+  /** Films section text (home page) and its entries (film documents) fall back independently. */
+  insights?: Omit<NonNullable<HomePage['insights']>, 'items'>;
+  films?: Insight[];
 };
 
 function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
@@ -60,6 +65,10 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       }));
 
   const services = cms.services ?? fallback.services;
+  // Films section: heading/button from the home page, entries from film documents.
+  const filmsSection = cms.insights
+    ? { ...cms.insights, items: fallback.insights?.items ?? [] }
+    : fallback.insights;
 
   return {
     hero: {
@@ -85,29 +94,32 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       items: cms.digitalProducts?.length ? cms.digitalProducts : placeholderDigitalProductCards,
     },
     clients: cms.clients ?? fallback.clients,
-    testimonials: cms.testimonials?.length ? cms.testimonials : fallback.testimonials,
-    statistics: cms.statistics ?? fallback.statistics,
-    insights: cms.insights ?? fallback.insights,
+    photography: cms.photography?.length ? cms.photography : fallback.photography,
+    insights: filmsSection && {
+      ...filmsSection,
+      items: cms.films?.length ? cms.films : filmsSection.items,
+    },
     closing: cms.closing?.length ? cms.closing : fallback.closing,
   };
 }
 
 function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
   const heroImage = toMedia(data.hero?.image);
-  const { hero, services, clients, statistics, insights } = data;
+  const { hero, services, clients, insights } = data;
 
   const servicesImage = toMedia(services?.image);
-  const latestInsights = compact(
-    data.latestInsights.map((insight) => {
-      const image = toMedia(insight.image);
+  const latestFilms = compact(
+    data.latestFilms.map((film) => {
+      const image = toMedia(film.image);
       return image
         ? {
-            id: insight._id,
-            title: insight.title,
-            category: insight.category,
-            excerpt: insight.excerpt,
-            publishedAt: insight.publishedAt,
-            href: `/insights/${insight.slug}`,
+            id: film._id,
+            title: film.title,
+            category: film.category,
+            excerpt: film.excerpt ?? undefined,
+            publishedAt: film.releaseDate ?? undefined,
+            // No film pages yet: open the video, else the Films section.
+            href: film.videoUrl ?? '/films',
             image,
           }
         : undefined;
@@ -159,34 +171,31 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
             })),
           }
         : undefined,
-    testimonials: (data.testimonials ?? []).map((testimonial) => ({
-      id: testimonial._id,
-      quote: testimonial.quote,
-      author: testimonial.author,
-      role: testimonial.role,
-      image: toMedia(testimonial.image),
-    })),
-    statistics:
-      statistics && statistics.items?.length
-        ? {
-            eyebrow: statistics.eyebrow ?? undefined,
-            heading: statistics.heading,
-            items: statistics.items.map((item) => ({
-              value: item.value,
-              suffix: item.suffix ?? undefined,
-              label: item.label,
-            })),
-          }
-        : undefined,
-    insights:
-      insights && latestInsights.length
-        ? {
-            eyebrow: insights.eyebrow ?? undefined,
-            heading: insights.heading,
-            items: latestInsights,
-            cta: toLink(insights.cta),
-          }
-        : undefined,
+    photography: compact(
+      data.photography?.map((photo) => {
+        const image = toMedia(photo.image);
+        return image
+          ? {
+              id: photo._id,
+              title: photo.title,
+              slug: photo.slug,
+              href: `/photography/${photo.slug}`,
+              // Alt text falls back to the title.
+              image: { ...image, alt: image.alt || photo.title },
+              caption: photo.caption ?? undefined,
+              details: photo.details?.trim() || undefined,
+            }
+          : undefined;
+      }),
+    ),
+    insights: insights
+      ? {
+          eyebrow: insights.eyebrow ?? undefined,
+          heading: insights.heading,
+          cta: toLink(insights.cta),
+        }
+      : undefined,
+    films: latestFilms,
     closing: compact(
       data.closing?.map((panel) => {
         const cta = toLink(panel.cta);

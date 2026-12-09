@@ -1,6 +1,5 @@
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { CogIcon } from '@sanity/icons/Cog';
-import { CommentIcon } from '@sanity/icons/Comment';
 import { DocumentIcon } from '@sanity/icons/Document';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
@@ -17,14 +16,13 @@ type Section = (typeof SITE_SECTIONS)[number];
 
 /** Entry collections shown inside each section folder, after its page. */
 const sectionCollections: Partial<Record<SectionKey, { type: string; title: string }[]>> = {
-  home: [
-    { type: 'client', title: 'Clients' },
-    { type: 'testimonial', title: 'Testimonials' },
-    { type: 'insight', title: 'Insights' },
-  ],
+  home: [{ type: 'client', title: 'Clients' }],
   exhibition: [{ type: 'exhibition', title: 'All exhibitions' }],
   publications: [{ type: 'publication', title: 'Publications' }],
-  films: [{ type: 'film', title: 'Films' }],
+  films: [
+    { type: 'film', title: 'Films' },
+    { type: 'photoCollection', title: 'Photography' },
+  ],
   'digital-design': [{ type: 'digitalProduct', title: 'Digital products' }],
 };
 
@@ -39,7 +37,6 @@ const sectionIcons: Partial<Record<SectionKey, ComponentType>> = {
 
 const homeIcons: Record<string, ComponentType> = {
   client: UsersIcon,
-  testimonial: CommentIcon,
 };
 
 /** A fixed document opened directly (no list). */

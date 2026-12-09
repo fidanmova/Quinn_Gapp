@@ -4,11 +4,10 @@ import { placeholderExhibitions } from '@/content/placeholder';
 import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
 import { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY } from '@/sanity/queries';
-import type { ExhibitionDetail, GalleryItem } from '@/types/content';
+import type { ExhibitionDetail } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
-import { toEmbedUrl } from '@/utils/video';
 
-import { compact, toExhibition, toMedia, toRichText } from './map';
+import { toExhibition, toGallery, toRichText } from './map';
 import { getToday } from './today';
 
 /**
@@ -26,7 +25,6 @@ export async function getExhibition(slug: string): Promise<ExhibitionDetail | un
       stega: false,
     });
     const card = data ? toExhibition(data, today) : undefined;
-    let imageNumber = 0;
     if (data && card) {
       return {
         ...card,
@@ -39,35 +37,7 @@ export async function getExhibition(slug: string): Promise<ExhibitionDetail | un
               sizeLabel: data.posterPdf.size ? formatFileSize(data.posterPdf.size) : undefined,
             }
           : undefined,
-        gallery: compact(
-          data.gallery?.map((item): GalleryItem | undefined => {
-            if (item._type === 'galleryVideo') {
-              const embedUrl = item.url ? toEmbedUrl(item.url) : undefined;
-              const file = item.file?.url
-                ? { url: item.file.url, mimeType: item.file.mimeType ?? undefined }
-                : undefined;
-              if (!embedUrl && !file) return undefined;
-              return {
-                kind: 'video',
-                id: item._key,
-                caption: item.caption ?? undefined,
-                embedUrl,
-                file,
-                poster: toMedia(item.poster),
-              };
-            }
-            const media = toMedia(item);
-            if (!media) return undefined;
-            imageNumber += 1;
-            return {
-              kind: 'image',
-              id: item._key,
-              caption: item.caption ?? undefined,
-              // Alt text is optional on gallery images; describe them from the exhibition.
-              media: { ...media, alt: media.alt || `${data.title}, gallery image ${imageNumber}` },
-            };
-          }),
-        ),
+        gallery: toGallery(data.gallery, data.title),
       };
     }
   }

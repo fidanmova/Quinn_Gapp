@@ -9,7 +9,7 @@ type ClientsProps = { clients: NonNullable<HomePage['clients']> };
 /**
  * Client roster. Logos are shown in a single muted tone that lifts on hover;
  * clients without a logo are set as wordmarks so the grid stays even.
- * Rendered inside the dark section shared with testimonials.
+ * Rendered inside the dark section shared with photography.
  */
 export function Clients({ clients }: ClientsProps) {
   return (

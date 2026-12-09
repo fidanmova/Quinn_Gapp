@@ -74,7 +74,7 @@ export default async function DigitalProductPage({ params }: PageProps<'/digital
               title={`${product.title}, interactive prototype`}
               loading="eager"
             />
-            <p className="mt-4 text-muted">
+            <p className="mt-2 text-muted">
               Click inside the prototype to try it. On a phone, “Open in Figma” gives the full view.
             </p>
           </div>

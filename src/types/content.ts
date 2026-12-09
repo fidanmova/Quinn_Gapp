@@ -126,28 +126,34 @@ export type Client = {
   logo?: Media;
 };
 
-export type Testimonial = {
+/** A photo collection, as shown in the home page Photography section. */
+export type Photograph = {
   id: string;
-  quote: string;
-  author: string;
-  role: string;
-  image?: Media;
+  title: string;
+  slug: string;
+  /** `/photography/<slug>` */
+  href: string;
+  /** Cover photo. */
+  image: Media;
+  caption?: string;
+  /** Category line, e.g. "Documentary | Photojournalism". */
+  details?: string;
 };
 
-export type Statistic = {
-  value: number;
-  /** Appended after the animated number, e.g. "+" or "%". */
-  suffix?: string;
-  label: string;
+/** Photo collection page: card data plus the project text and all photos. */
+export type PhotoCollectionDetail = Photograph & {
+  body: RichTextContent;
+  gallery: GalleryItem[];
 };
 
+/** A card in the home page Films section (feature + compact list). */
 export type Insight = {
   id: string;
   title: string;
   category: string;
-  excerpt: string;
-  /** ISO date. */
-  publishedAt: string;
+  excerpt?: string;
+  /** ISO date (a film's release date). */
+  publishedAt?: string;
   href: string;
   image: Media;
 };
@@ -213,12 +219,7 @@ export type HomePage = {
     intro?: string;
     items: Client[];
   };
-  testimonials?: Testimonial[];
-  statistics?: {
-    eyebrow?: string;
-    heading: string;
-    items: Statistic[];
-  };
+  photography?: Photograph[];
   insights?: {
     eyebrow?: string;
     heading: string;

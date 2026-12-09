@@ -67,27 +67,18 @@ export const homePage = defineType({
       ],
     }),
     defineField({
-      name: 'testimonials',
+      name: 'photography',
+      description:
+        'Photo collections shown in the Photography section, in this order (Film & Photography folder → Photography). Each links to its own page.',
       type: 'array',
-      of: [{ type: 'reference', to: [{ type: 'testimonial' }] }],
-    }),
-    defineField({
-      name: 'statistics',
-      type: 'object',
-      fields: [
-        ...sectionHeader,
-        defineField({
-          name: 'items',
-          type: 'array',
-          of: [{ type: 'statistic' }],
-          validation: (r) => r.max(4),
-        }),
-      ],
+      of: [{ type: 'reference', to: [{ type: 'photoCollection' }] }],
     }),
     defineField({
       name: 'insights',
+      title: 'Films',
       type: 'object',
-      description: 'Shows the three most recent insights.',
+      description:
+        'Heading and button. The films listed under it are the three newest Films (Films folder) that have a poster image.',
       fields: [...sectionHeader, defineField({ name: 'cta', type: 'link' })],
     }),
     defineField({

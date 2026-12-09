@@ -5,11 +5,10 @@ import { digitalProduct } from './documents/digitalProduct';
 import { exhibition } from './documents/exhibition';
 import { film } from './documents/film';
 import { homePage } from './documents/homePage';
-import { insight } from './documents/insight';
+import { photoCollection } from './documents/photoCollection';
 import { publication } from './documents/publication';
 import { sectionPage } from './documents/sectionPage';
 import { siteSettings } from './documents/siteSettings';
-import { testimonial } from './documents/testimonial';
 import { closingPanel } from './objects/closingPanel';
 import { galleryImage } from './objects/galleryImage';
 import { galleryVideo } from './objects/galleryVideo';
@@ -18,7 +17,6 @@ import { mediaImage } from './objects/mediaImage';
 import { navItem } from './objects/navItem';
 import { richText } from './objects/richText';
 import { socialLink } from './objects/socialLink';
-import { statistic } from './objects/statistic';
 
 /**
  * All Studio schema types. Convention:
@@ -34,12 +32,11 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   sectionPage,
   // Home page content
   client,
-  testimonial,
-  insight,
   // Section entries
   publication,
   exhibition,
   film,
+  photoCollection,
   digitalProduct,
   // Objects
   link,
@@ -47,7 +44,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   navItem,
   richText,
   socialLink,
-  statistic,
   closingPanel,
   galleryImage,
   galleryVideo,

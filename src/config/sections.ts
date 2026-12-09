@@ -7,6 +7,9 @@
  * Changing the live menu happens in Sanity (Site settings → Navigation);
  * this list only defines which sections exist.
  */
+/** Home page Photography section anchor; the "Film & Photography" menu item scrolls there. */
+export const PHOTOGRAPHY_ANCHOR = 'photography';
+
 export const SITE_SECTIONS = [
   { key: 'home', title: 'Home', href: '/', inMenu: true },
   // Holds the home page's "Selected work" button (label + link); no menu item.
@@ -15,7 +18,8 @@ export const SITE_SECTIONS = [
   { key: 'exhibition', title: 'Art & Exhibitions', href: '/#exhibition', inMenu: true },
   { key: 'digital-design', title: 'Digital Design', href: '/digital-design', inMenu: true },
   { key: 'publications', title: 'Publications', href: '/publications', inMenu: true },
-  { key: 'films', title: 'Films', href: '/films', inMenu: true },
+  // The menu scrolls to the home page Photography section (Films follows it).
+  { key: 'films', title: 'Film & Photography', href: `/#${PHOTOGRAPHY_ANCHOR}`, inMenu: true },
   { key: 'bio', title: 'Bio', href: '/bio', inMenu: true },
   { key: 'contact', title: 'Contact', href: '/contact', inMenu: true },
 ] as const;

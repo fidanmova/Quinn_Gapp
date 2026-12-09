@@ -7,7 +7,7 @@ import type { HomePage } from '@/types/content';
 
 type InsightsProps = { insights: NonNullable<HomePage['insights']> };
 
-/** Latest insights: one feature story beside a short list. */
+/** Films (newest three): one feature card beside a short list. */
 export function Insights({ insights }: InsightsProps) {
   const [feature, ...rest] = insights.items;
   if (!feature) return null;

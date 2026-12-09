@@ -15,6 +15,11 @@ type GalleryCarouselProps = {
   items: GalleryItem[];
   /** Visible heading for the row; also names the carousel for assistive tech. */
   label: string;
+  /**
+   * `row`: 3 visible on desktop (exhibitions). `single`: one large frame at a
+   * time with the whole image shown uncropped and a counter (photography).
+   */
+  layout?: 'row' | 'single';
 };
 
 /**
@@ -23,15 +28,19 @@ type GalleryCarouselProps = {
  * scrolling (swipe, trackpad, keyboard). Lime arrow buttons sit on the row's
  * edges and fade out when there is nothing further that way; a lime marker on
  * the line below shows where you are. Images reveal as they scroll into view
- * and take the lime hover wash used across the site.
+ * and take the lime hover wash used across the site. The `single` layout shows
+ * one photo at a time, uncropped, so photographs are seen whole.
  */
-export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
+export function GalleryCarousel({ items, label, layout = 'row' }: GalleryCarouselProps) {
+  const single = layout === 'single';
   const trackRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(items.length > 1);
   /** Visible part of the row, as fractions of its full width (for the position marker). */
   const [view, setView] = useState({ start: 0, size: 1 });
+  /** Slide in view (single layout counter). */
+  const [current, setCurrent] = useState(0);
 
   const updateArrows = useCallback(() => {
     const track = trackRef.current;
@@ -42,6 +51,11 @@ export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
       start: track.scrollLeft / track.scrollWidth,
       size: Math.min(1, track.clientWidth / track.scrollWidth),
     });
+    const slide = track.querySelector('li');
+    if (slide) {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      setCurrent(Math.round(track.scrollLeft / (slide.offsetWidth + gap)));
+    }
   }, []);
 
   useEffect(() => {
@@ -91,22 +105,31 @@ export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
               key={item.id}
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${items.length}`}
-              className="shrink-0 basis-[85%] snap-start sm:basis-[calc((100%-1.25rem)/2)] md:basis-[calc((100%-2rem)/2)] lg:basis-[calc((100%-4rem)/3)]"
+              className={cn(
+                'shrink-0 snap-start',
+                single
+                  ? 'basis-full'
+                  : 'basis-[85%] sm:basis-[calc((100%-1.25rem)/2)] md:basis-[calc((100%-2rem)/2)] lg:basis-[calc((100%-4rem)/3)]',
+              )}
             >
-              <GallerySlide item={item} delay={(index % 3) * 0.12} />
+              <GallerySlide item={item} delay={single ? 0 : (index % 3) * 0.12} single={single} />
             </li>
           ))}
         </ul>
 
         {items.length > 1 && (
           <>
-            {/* On the row's edges, half over the images, vertically centred. */}
+            {/* On the row's edges, half over the images (inside the frame for `single`), vertically centred. */}
             <button
               type="button"
               onClick={() => step(-1)}
               disabled={!canPrev}
               aria-label="Previous"
-              className={cn(arrowClasses, 'left-0 -translate-x-1/2 -translate-y-1/2')}
+              className={cn(
+                arrowClasses,
+                '-translate-y-1/2',
+                single ? 'left-4' : 'left-0 -translate-x-1/2',
+              )}
             >
               <ArrowIcon className="size-5 rotate-180" />
             </button>
@@ -115,7 +138,11 @@ export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
               onClick={() => step(1)}
               disabled={!canNext}
               aria-label="Next"
-              className={cn(arrowClasses, 'right-0 translate-x-1/2 -translate-y-1/2')}
+              className={cn(
+                arrowClasses,
+                '-translate-y-1/2',
+                single ? 'right-4' : 'right-0 translate-x-1/2',
+              )}
             >
               <ArrowIcon className="size-5" />
             </button>
@@ -123,7 +150,13 @@ export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
         )}
       </div>
 
-      {view.size < 1 && (
+      {single && items.length > 1 && (
+        <p aria-live="polite" className="mt-6 text-label text-muted">
+          <span className="text-accent">{current + 1}</span> / {items.length}
+        </p>
+      )}
+
+      {!single && view.size < 1 && (
         /* Position marker: the lime bar covers the part of the row in view. */
         <div aria-hidden="true" className="relative mt-8 h-px bg-divider md:mt-10">
           <span
@@ -136,9 +169,35 @@ export function GalleryCarousel({ items, label }: GalleryCarouselProps) {
   );
 }
 
-function GallerySlide({ item, delay }: { item: GalleryItem; delay: number }) {
-  const frame = 'relative aspect-[4/3] overflow-hidden bg-surface';
-  const sizes = '(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 85vw';
+function GallerySlide({
+  item,
+  delay,
+  single,
+}: {
+  item: GalleryItem;
+  delay: number;
+  single: boolean;
+}) {
+  // `single`: a tall frame sized to the screen; the photo is shown whole inside it.
+  const frame = single
+    ? 'relative h-[75svh] min-h-80 overflow-hidden bg-surface'
+    : 'relative aspect-[4/3] overflow-hidden bg-surface';
+  const sizes = single
+    ? '(min-width: 1440px) 1360px, 100vw'
+    : '(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 85vw';
+
+  if (item.kind === 'image' && single) {
+    return (
+      <figure>
+        <ImageReveal delay={delay} className="h-[75svh] min-h-80 bg-surface">
+          <MediaImage media={item.media} sizes={sizes} fit="contain" />
+        </ImageReveal>
+        {item.caption && (
+          <figcaption className="mt-3 text-sm text-muted">{item.caption}</figcaption>
+        )}
+      </figure>
+    );
+  }
 
   if (item.kind === 'image') {
     return (

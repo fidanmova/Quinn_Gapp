@@ -19,7 +19,17 @@ import projectTransit from './images/project-transit-hub.jpg';
 import servicesTeardown from './images/services-teardown.jpg';
 import testimonialStudio from './images/testimonial-studio.jpg';
 import { initialNavigation } from './navigation';
-import { placeholderSiteIdentity, placeholderStatement } from './site';
+import { placeholderPhotography, placeholderSiteIdentity, placeholderStatement } from './site';
+
+/** Stand-ins for the Photography section until the real photographs are in Sanity. */
+const samplePhotos = [
+  {
+    src: testimonialStudio,
+    alt: 'Three people silhouetted against a city skyline through tall windows',
+  },
+  { src: projectRail, alt: 'Train passing at speed, blurred in motion' },
+  { src: projectLight, alt: 'Ring of light traced in the dark with sparks' },
+] as const;
 
 export const placeholderSiteSettings: SiteSettings = {
   ...placeholderSiteIdentity,
@@ -250,42 +260,16 @@ export const placeholderHomePage: HomePage = {
       'Atlas Energy',
     ].map((name) => ({ id: `placeholder-${name.toLowerCase().replace(/\s+/g, '-')}`, name })),
   },
-  testimonials: [
-    {
-      id: 'placeholder-testimonial-1',
-      quote:
-        'Quinn treated our brief like it was their own company on the line. The result looks inevitable now, which is the hardest thing to design.',
-      author: 'Alex Morgan',
-      role: 'Chief Product Officer, Halden',
-      image: {
-        src: testimonialStudio,
-        alt: 'Three people silhouetted against a city skyline through tall windows',
-      },
-    },
-    {
-      id: 'placeholder-testimonial-2',
-      quote:
-        'They moved between research, engineering and the factory floor without losing the thread. Rare, and exactly what we needed.',
-      author: 'Sam Rivera',
-      role: 'Director of Design, Vela Rail',
-      image: {
-        src: testimonialStudio,
-        alt: 'Three people silhouetted against a city skyline through tall windows',
-      },
-    },
-  ],
-  statistics: {
-    eyebrow: 'By the numbers',
-    heading: 'Quiet work, measurable results.',
-    items: [
-      { value: 15, label: 'Years of independent practice' },
-      { value: 240, suffix: '+', label: 'Products brought to market' },
-      { value: 60, label: 'Designers, engineers and strategists' },
-      { value: 38, label: 'International design awards' },
-    ],
-  },
+  // Real texts with sample images until the photographs are uploaded in Sanity.
+  photography: placeholderPhotography.map(({ key, ...photo }, index) => ({
+    id: `placeholder-photo-${key}`,
+    slug: key,
+    href: `/photography/${key}`,
+    ...photo,
+    image: samplePhotos[index % samplePhotos.length] ?? samplePhotos[0],
+  })),
   insights: {
-    eyebrow: 'Insights',
+    eyebrow: 'Films',
     heading: 'Notes from the studio.',
     items: [
       {
@@ -323,7 +307,7 @@ export const placeholderHomePage: HomePage = {
         },
       },
     ],
-    cta: { label: 'All insights', href: '/insights' },
+    cta: { label: 'All films', href: '/films' },
   },
   closing: [
     {
