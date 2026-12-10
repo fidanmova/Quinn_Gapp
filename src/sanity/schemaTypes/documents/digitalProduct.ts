@@ -1,5 +1,7 @@
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
+
+import { GalleryInput } from '../../components/GalleryInput';
 
 import { isFigmaUrl } from '../../../utils/figma';
 import { bodyField, excerptField, slugField, titleField } from '../fields';
@@ -38,8 +40,19 @@ export const digitalProduct = defineType({
           ),
     }),
     defineField({
+      name: 'caseStudy',
+      title: 'Case study images',
+      type: 'array',
+      description:
+        'Optional. Shown under the prototype, full width and one after another, so the whole case study can be read (e.g. the pages exported from the PDF). Use "Upload images…" to add many at once; drag to reorder.',
+      of: [defineArrayMember({ type: 'galleryImage' })],
+      options: { layout: 'grid' },
+      components: { input: GalleryInput },
+    }),
+    defineField({
       ...bodyField,
-      description: 'Optional. More about the project, shown above the prototype.',
+      title: 'Case study text',
+      description: 'Optional. Text shown above the case study images.',
     }),
     defineField({
       name: 'sortOrder',

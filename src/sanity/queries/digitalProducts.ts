@@ -24,7 +24,8 @@ export const DIGITAL_PRODUCT_QUERY =
   body[]{
     ...,
     _type == "mediaImage" => { ${IMAGE_FIELDS} }
-  }
+  },
+  caseStudy[]{ _key, ${IMAGE_FIELDS} }
 }`);
 
 export const DIGITAL_PRODUCT_SLUGS_QUERY = defineQuery(

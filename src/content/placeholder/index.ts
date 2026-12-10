@@ -31,24 +31,14 @@ export const placeholderSiteSettings: SiteSettings = {
     children: [],
   })),
   footerNavigation: initialNavigation.map(({ label, href }) => ({ label, href })),
-  legalLinks: [
-    { label: 'Privacy', href: '/privacy' },
-    { label: 'Terms', href: '/terms' },
-  ],
-  socialLinks: [
-    { platform: 'linkedin', url: 'https://www.linkedin.com/' },
-    { platform: 'instagram', url: 'https://www.instagram.com/' },
-    { platform: 'vimeo', url: 'https://vimeo.com/' },
-  ],
-  contact: {
-    email: 'hello@quinn.studio',
-    phone: '+1 (000) 000-0000',
-    address: '100 Example Street\nSuite 400\nPortland, OR 97201',
-  },
+  // Contact and social media come only from Sanity (empty = hidden).
+  socialLinks: [],
+  contact: [],
   footerStatement: 'Design and engineering for the things people move through, hold and rely on.',
-  newsletter: {
-    heading: 'Field notes',
-    text: 'A short, occasional letter on design, technology and the craft of making.',
+  message: {
+    heading: 'Work together',
+    text: 'Open to commissions, collaborations, design projects and new roles.',
+    button: 'Send a message',
   },
 };
 
@@ -292,16 +282,4 @@ export const placeholderHomePage: HomePage = {
     ],
     cta: { label: 'All films', href: '/films' },
   },
-  closing: [
-    {
-      heading: 'Start a project.',
-      text: 'Tell us what you are building.',
-      cta: { label: 'Talk to the studio', href: '/contact' },
-    },
-    {
-      heading: 'Join the studio.',
-      text: 'We are always meeting curious people.',
-      cta: { label: 'Open positions', href: '/careers' },
-    },
-  ],
 };

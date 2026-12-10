@@ -9,9 +9,14 @@ export const SITE_SETTINGS_QUERY =
   "navigation": navigation[enabled != false]${NAV_ITEM_FRAGMENT},
   "primaryCta": primaryCta${LINK_FRAGMENT},
   "footerNavigation": footerNavigation[]${LINK_FRAGMENT},
-  "legalLinks": legalLinks[]${LINK_FRAGMENT},
-  "socialLinks": socialLinks[]{ platform, url },
-  contact { email, phone, address },
-  footerStatement,
-  newsletter { heading, text }
+  "contactDetails": *[_type == "contactDetails" && _id == "contactDetails"][0]{
+    "lines": lines[]{ _key, text },
+    messageHeading,
+    messageText,
+    messageButton,
+    messageEmail,
+    messageSubject
+  },
+  "social": *[_type == "socialMedia" && _id == "socialMedia"][0]{ instagram, vimeo, linkedin, x, facebook },
+  footerStatement
 }`);

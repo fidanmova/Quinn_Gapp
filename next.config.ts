@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   cacheLife: {
     default: sanity,
   },
+  // There is no contact page: old /contact links land on the footer Contact block.
+  async redirects() {
+    return [{ source: '/contact', destination: '/#contact', permanent: false }];
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io', pathname: '/images/**' }],

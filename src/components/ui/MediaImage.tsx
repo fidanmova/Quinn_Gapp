@@ -19,6 +19,12 @@ type MediaImageProps = {
    * Used for the featured (first) exhibition only.
    */
   ambient?: boolean;
+  /**
+   * Serve the uploaded file as-is (no resizing/recompression): for very tall
+   * images such as case study pages, which the optimizer can't encode and
+   * whose small text must stay sharp.
+   */
+  original?: boolean;
   className?: string;
 };
 
@@ -32,6 +38,7 @@ export function MediaImage({
   priority = false,
   fit = 'cover',
   ambient = false,
+  original = false,
   className,
 }: MediaImageProps) {
   const isStatic = typeof media.src !== 'string';
@@ -46,7 +53,7 @@ export function MediaImage({
       priority={priority}
       placeholder={hasBlur ? 'blur' : 'empty'}
       blurDataURL={media.blurDataURL}
-      unoptimized={typeof media.src === 'string' && media.src.endsWith('.svg')}
+      unoptimized={original || (typeof media.src === 'string' && media.src.endsWith('.svg'))}
       className={cn(fit === 'contain' ? 'object-contain' : 'object-cover', className)}
       // The hotspot positions a crop; a contained image is shown whole, centred.
       style={

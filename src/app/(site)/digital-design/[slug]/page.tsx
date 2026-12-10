@@ -5,9 +5,12 @@ import { Reveal } from '@/components/animations/Reveal';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { Cta } from '@/components/ui/Cta';
 import { FigmaEmbed } from '@/components/ui/FigmaEmbed';
+import { MediaImage } from '@/components/ui/MediaImage';
 import { RichText } from '@/components/ui/RichText';
 import { Section } from '@/components/ui/Section';
 import { getDigitalProduct, getDigitalProductSlugs } from '@/lib/content/digitalProducts';
+import type { Media } from '@/types/content';
+import { cn } from '@/utils/cn';
 
 /**
  * Digital product page (`/digital-design/<slug>`): the project text, then its
@@ -81,13 +84,28 @@ export default async function DigitalProductPage({ params }: PageProps<'/digital
         </Section>
       )}
 
-      {/* Longer project text, when there is any: lime band under the prototype. */}
-      {product.body.length > 0 && (
-        <Section tone="accent" className="section-y">
+      {/* Case study: optional text, then the pages as images, full width and gapless. */}
+      {(product.body.length > 0 || product.caseStudy.length > 0) && (
+        <Section tone="dark" aria-labelledby="case-study" className="pt-16 md:pt-24">
           <div className="container-page">
-            <Reveal className="max-w-3xl">
-              <RichText value={product.body} />
+            <Reveal>
+              <h2 id="case-study" className="text-label text-accent">
+                Case study
+              </h2>
+              {product.body.length > 0 && (
+                <RichText value={product.body} className="mt-8 max-w-3xl" />
+              )}
             </Reveal>
+            {product.caseStudy.length > 0 && (
+              <>
+                <p className="mt-4 text-muted md:hidden">Tap a page to open it full size.</p>
+                <div className="mx-auto mt-8 max-w-[1440px]">
+                  {product.caseStudy.map((media, index) => (
+                    <CaseStudyPage key={index} media={media} />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </Section>
       )}
@@ -102,5 +120,28 @@ export default async function DigitalProductPage({ params }: PageProps<'/digital
         </div>
       </Section>
     </article>
+  );
+}
+
+/** One case study image at its own ratio; links to the full-size file for zooming. */
+function CaseStudyPage({ media }: { media: Media }) {
+  const ratio = media.width && media.height ? `${media.width} / ${media.height}` : undefined;
+  const image = (
+    <div className={cn('relative', !ratio && 'aspect-[3/4]')} style={{ aspectRatio: ratio }}>
+      <MediaImage media={media} sizes="(min-width: 1440px) 1440px, 100vw" original />
+    </div>
+  );
+  return typeof media.src === 'string' ? (
+    <a
+      href={media.src}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${media.alt} (opens full size in a new tab)`}
+      className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    >
+      {image}
+    </a>
+  ) : (
+    image
   );
 }

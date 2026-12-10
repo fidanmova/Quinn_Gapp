@@ -1,6 +1,6 @@
 import { defineQuery } from 'next-sanity';
 
-import { PUBLICATION_FILTER } from './fragments';
+import { IMAGE_FIELDS, PUBLICATION_FILTER } from './fragments';
 
 export const PUBLICATION_QUERY = defineQuery(`*[${PUBLICATION_FILTER} && slug.current == $slug][0]{
   _id,
@@ -9,6 +9,7 @@ export const PUBLICATION_QUERY = defineQuery(`*[${PUBLICATION_FILTER} && slug.cu
   name,
   "slug": slug.current,
   links,
+  "previewImage": previewImage{ ${IMAGE_FIELDS} },
   "articles": articles[]{ _key, source, title, url }
 }`);
 

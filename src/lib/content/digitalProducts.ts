@@ -12,7 +12,7 @@ import {
 import type { DigitalProduct, DigitalProductDetail } from '@/types/content';
 import { toFigmaEmbedUrl } from '@/utils/figma';
 
-import { toDigitalProduct, toRichText } from './map';
+import { compact, toDigitalProduct, toMedia, toRichText } from './map';
 
 export type DigitalProductsPage = {
   heading: string;
@@ -35,6 +35,7 @@ const placeholderProducts: DigitalProductDetail[] = placeholderDigitalProducts.m
   href: `/digital-design/${product.slug}`,
   embedUrl: toFigmaEmbedUrl(product.figmaUrl),
   body: [],
+  caseStudy: [],
 }));
 
 /** Card data only — `placeholderProducts` also carry their detail fields. */
@@ -86,6 +87,14 @@ export async function getDigitalProduct(slug: string): Promise<DigitalProductDet
         figmaUrl: data.figmaUrl,
         embedUrl: toFigmaEmbedUrl(data.figmaUrl),
         body: toRichText(data.body),
+        caseStudy: compact(
+          data.caseStudy?.map((image, index) => {
+            const media = toMedia(image);
+            return (
+              media && { ...media, alt: media.alt || `${data.title}, case study page ${index + 1}` }
+            );
+          }),
+        ),
       };
     }
   }

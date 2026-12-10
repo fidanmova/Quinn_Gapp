@@ -1,4 +1,3 @@
-import { ClosingCta } from '@/components/sections/ClosingCta';
 import { Exhibitions } from '@/components/sections/Exhibitions';
 import { Hero } from '@/components/sections/Hero';
 import { Insights } from '@/components/sections/Insights';
@@ -30,7 +29,6 @@ export default async function HomePage() {
         </Section>
       )}
       {page.insights && <Insights insights={page.insights} />}
-      {page.closing && <ClosingCta panels={page.closing} />}
     </>
   );
 }

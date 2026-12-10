@@ -51,19 +51,6 @@ export type GalleryImage = {
   caption?: string;
 };
 
-export type ClosingPanel = {
-  _type: 'closingPanel';
-  heading: string;
-  text?: string;
-  cta: Link;
-};
-
-export type SocialLink = {
-  _type: 'socialLink';
-  platform: 'linkedin' | 'instagram' | 'x' | 'vimeo' | 'youtube' | 'dribbble';
-  url: string;
-};
-
 export type RichText = Array<
   | {
       children?: Array<{
@@ -127,6 +114,11 @@ export type DigitalProduct = {
   tagline?: string;
   excerpt?: string;
   figmaUrl: string;
+  caseStudy?: Array<
+    {
+      _key: string;
+    } & GalleryImage
+  >;
   body?: RichText;
   sortOrder?: number;
 };
@@ -184,6 +176,7 @@ export type Exhibition = {
   _rev: string;
   title: string;
   slug: Slug;
+  kind?: 'exhibition' | 'collaboration';
   venue?: string;
   city?: string;
   startDate: string;
@@ -191,6 +184,7 @@ export type Exhibition = {
   coverImage: MediaImage;
   excerpt?: string;
   body?: RichText;
+  links?: Array<string>;
   gallery?: Array<
     | ({
         _key: string;
@@ -234,6 +228,7 @@ export type Publication = {
   name: string;
   slug: Slug;
   links?: Array<string>;
+  previewImage?: MediaImage;
   articles?: Array<{
     source?: string;
     title: string;
@@ -242,6 +237,37 @@ export type Publication = {
     _key: string;
   }>;
   orderRank?: string;
+};
+
+export type SocialMedia = {
+  _id: string;
+  _type: 'socialMedia';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  instagram?: string;
+  vimeo?: string;
+  linkedin?: string;
+  x?: string;
+  facebook?: string;
+};
+
+export type ContactDetails = {
+  _id: string;
+  _type: 'contactDetails';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  lines?: Array<{
+    text: string;
+    _type: 'line';
+    _key: string;
+  }>;
+  messageHeading?: string;
+  messageText?: string;
+  messageButton?: string;
+  messageEmail?: string;
+  messageSubject?: string;
 };
 
 export type SectionPage = {
@@ -283,11 +309,6 @@ export type HomePage = {
     heading: string;
     cta?: Link;
   };
-  closing?: Array<
-    {
-      _key: string;
-    } & ClosingPanel
-  >;
 };
 
 export type SiteSettings = {
@@ -310,25 +331,6 @@ export type SiteSettings = {
       _key: string;
     } & Link
   >;
-  legalLinks?: Array<
-    {
-      _key: string;
-    } & Link
-  >;
-  socialLinks?: Array<
-    {
-      _key: string;
-    } & SocialLink
-  >;
-  contact?: {
-    email: string;
-    phone?: string;
-    address?: string;
-  };
-  newsletter?: {
-    heading?: string;
-    text?: string;
-  };
 };
 
 export type SanityImagePaletteSwatch = {
@@ -433,8 +435,6 @@ export type AllSanitySchemaTypes =
   | GalleryVideo
   | SanityImageAssetReference
   | GalleryImage
-  | ClosingPanel
-  | SocialLink
   | RichText
   | NavItem
   | MediaImage
@@ -447,6 +447,8 @@ export type AllSanitySchemaTypes =
   | SanityImageCrop
   | SanityImageHotspot
   | Publication
+  | SocialMedia
+  | ContactDetails
   | SectionPage
   | HomePage
   | SiteSettings
@@ -496,7 +498,7 @@ export type DIGITAL_PRODUCTS_PAGE_QUERY_RESULT = {
 
 // Source: src/sanity/queries/digitalProducts.ts
 // Variable: DIGITAL_PRODUCT_QUERY
-// Query: *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl) && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  tagline,  excerpt,  figmaUrl,  body[]{    ...,    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  }}
+// Query: *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl) && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  tagline,  excerpt,  figmaUrl,  body[]{    ...,    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  },  caseStudy[]{ _key, "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }}
 export type DIGITAL_PRODUCT_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -543,6 +545,23 @@ export type DIGITAL_PRODUCT_QUERY_RESULT = {
         alt: string;
       }
   > | null;
+  caseStudy: Array<{
+    _key: string;
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+        } | null;
+      } | null;
+    } | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+  }> | null;
 } | null;
 
 // Source: src/sanity/queries/digitalProducts.ts
@@ -552,7 +571,7 @@ export type DIGITAL_PRODUCT_SLUGS_QUERY_RESULT = Array<string>;
 
 // Source: src/sanity/queries/exhibitions.ts
 // Variable: EXHIBITION_QUERY
-// Query: *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt},  body[]{    ...,    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  },  "gallery": gallery[]{ _key,  _type,  _type == "galleryImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt, caption },  _type == "galleryVideo" => {    url,    caption,    "file": file.asset->{ url, mimeType },    "poster": poster{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  } },  "posterPdf": posterPdf.asset->{ url, originalFilename, size }}
+// Query: *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt},  body[]{    ...,    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  },  "gallery": gallery[]{ _key,  _type,  _type == "galleryImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt, caption },  _type == "galleryVideo" => {    url,    caption,    "file": file.asset->{ url, mimeType },    "poster": poster{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt }  } },  "posterPdf": posterPdf.asset->{ url, originalFilename, size },  links}
 export type EXHIBITION_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -669,6 +688,7 @@ export type EXHIBITION_QUERY_RESULT = {
     originalFilename: string | null;
     size: number;
   } | null;
+  links: Array<string> | null;
 } | null;
 
 // Source: src/sanity/queries/exhibitions.ts
@@ -678,7 +698,7 @@ export type EXHIBITION_SLUGS_QUERY_RESULT = Array<string>;
 
 // Source: src/sanity/queries/home.ts
 // Variable: HOME_PAGE_QUERY
-// Query: *[_type == "homePage" && _id == "homePage"][0]{  hero { headline, eyebrow, intro, "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt} },  // Statement band: text from the Bio page, button from the Selected work page.  "bio": *[_id == "page-bio"][0]{ title, intro },  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },  services {    eyebrow,    heading,    intro,    "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt},    "cta": cta{ label, href }  },  // Digital Design section entries: the first four digital products.  "digitalProducts": *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc)[0...4]{  _id,  title,  "slug": slug.current,  tagline,  excerpt},  // Publications section: text from the Publications page, names/logos in the order dragged in the Studio.  "publicationSection": *[_id == "page-publications"][0]{ title, homeHeading, intro },  "publications": *[_type == "publication" && defined(name) && defined(slug.current)] | order(orderRank asc, _createdAt desc){    _id,    name,    "slug": slug.current  },  // Photography section: every published project, in the order dragged in the Studio.  "photography": *[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt} },  insights { eyebrow, heading, "cta": cta{ label, href } },  closing[]{ heading, text, "cta": cta{ label, href } },  // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt}},  // Films section (home page "insights" block): the three newest films with a poster.  "latestFilms": *[_type == "film" && defined(slug.current) && defined(coverImage.asset)] | order(releaseDate desc)[0...3]{    _id,    title,    category,    excerpt,    releaseDate,    videoUrl,    "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt}  }}
+// Query: *[_type == "homePage" && _id == "homePage"][0]{  hero { headline, eyebrow, intro, "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt} },  // Statement band: text from the Bio page, button from the Selected work page.  "bio": *[_id == "page-bio"][0]{ title, intro },  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },  services {    eyebrow,    heading,    intro,    "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt},    "cta": cta{ label, href }  },  // Digital Design section entries: the first four digital products.  "digitalProducts": *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc)[0...4]{  _id,  title,  "slug": slug.current,  tagline,  excerpt},  // Publications section: text from the Publications page, names/logos in the order dragged in the Studio.  "publicationSection": *[_id == "page-publications"][0]{ title, homeHeading, intro },  "publications": *[_type == "publication" && defined(name) && defined(slug.current)] | order(orderRank asc, _createdAt desc){    _id,    name,    "slug": slug.current  },  // Photography section: every published project, in the order dragged in the Studio.  "photography": *[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt} },  insights { eyebrow, heading, "cta": cta{ label, href } },  // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{  _id,  title,  "slug": slug.current,  venue,  city,  startDate,  endDate,  excerpt,  "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt}},  // Films section (home page "insights" block): the three newest films with a poster.  "latestFilms": *[_type == "film" && defined(slug.current) && defined(coverImage.asset)] | order(releaseDate desc)[0...3]{    _id,    title,    category,    excerpt,    releaseDate,    videoUrl,    "image": coverImage{  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt}  }}
 export type HOME_PAGE_QUERY_RESULT = {
   hero: {
     headline: string;
@@ -820,14 +840,6 @@ export type HOME_PAGE_QUERY_RESULT = {
       href: string;
     } | null;
   } | null;
-  closing: Array<{
-    heading: string;
-    text: string | null;
-    cta: {
-      label: string;
-      href: string;
-    };
-  }> | null;
   exhibitionSection:
     | {
         title: null;
@@ -1018,7 +1030,7 @@ export type PHOTO_COLLECTION_SLUGS_QUERY_RESULT = Array<string>;
 
 // Source: src/sanity/queries/publications.ts
 // Variable: PUBLICATION_QUERY
-// Query: *[_type == "publication" && defined(name) && defined(slug.current) && slug.current == $slug][0]{  _id,  label,  subtitle,  name,  "slug": slug.current,  links,  "articles": articles[]{ _key, source, title, url }}
+// Query: *[_type == "publication" && defined(name) && defined(slug.current) && slug.current == $slug][0]{  _id,  label,  subtitle,  name,  "slug": slug.current,  links,  "previewImage": previewImage{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },  crop,  hotspot,  alt },  "articles": articles[]{ _key, source, title, url }}
 export type PUBLICATION_QUERY_RESULT = {
   _id: string;
   label: string | null;
@@ -1026,6 +1038,22 @@ export type PUBLICATION_QUERY_RESULT = {
   name: string;
   slug: string;
   links: Array<string> | null;
+  previewImage: {
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+        } | null;
+      } | null;
+    } | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string;
+  } | null;
   articles: Array<{
     _key: string;
     source: string | null;
@@ -1041,7 +1069,7 @@ export type PUBLICATION_SLUGS_QUERY_RESULT = Array<string>;
 
 // Source: src/sanity/queries/settings.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  name,  description,  "navigation": navigation[enabled != false]{  _key, label, href, "openInNewTab": openInNewTab == true,  "children": children[enabled != false]{    _key, label, href, "openInNewTab": openInNewTab == true,    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }  }},  "primaryCta": primaryCta{ label, href },  "footerNavigation": footerNavigation[]{ label, href },  "legalLinks": legalLinks[]{ label, href },  "socialLinks": socialLinks[]{ platform, url },  contact { email, phone, address },  footerStatement,  newsletter { heading, text }}
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  name,  description,  "navigation": navigation[enabled != false]{  _key, label, href, "openInNewTab": openInNewTab == true,  "children": children[enabled != false]{    _key, label, href, "openInNewTab": openInNewTab == true,    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }  }},  "primaryCta": primaryCta{ label, href },  "footerNavigation": footerNavigation[]{ label, href },  "contactDetails": *[_type == "contactDetails" && _id == "contactDetails"][0]{    "lines": lines[]{ _key, text },    messageHeading,    messageText,    messageButton,    messageEmail,    messageSubject  },  "social": *[_type == "socialMedia" && _id == "socialMedia"][0]{ instagram, vimeo, linkedin, x, facebook },  footerStatement}
 export type SITE_SETTINGS_QUERY_RESULT = {
   name: string;
   description: string;
@@ -1071,40 +1099,41 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     label: string;
     href: string;
   }> | null;
-  legalLinks: Array<{
-    label: string;
-    href: string;
-  }> | null;
-  socialLinks: Array<{
-    platform: 'dribbble' | 'instagram' | 'linkedin' | 'vimeo' | 'x' | 'youtube';
-    url: string;
-  }> | null;
-  contact: {
-    email: string;
-    phone: string | null;
-    address: string | null;
+  contactDetails: {
+    lines: Array<{
+      _key: string;
+      text: string;
+    }> | null;
+    messageHeading: string | null;
+    messageText: string | null;
+    messageButton: string | null;
+    messageEmail: string | null;
+    messageSubject: string | null;
+  } | null;
+  social: {
+    instagram: string | null;
+    vimeo: string | null;
+    linkedin: string | null;
+    x: string | null;
+    facebook: string | null;
   } | null;
   footerStatement: string | null;
-  newsletter: {
-    heading: string | null;
-    text: string | null;
-  } | null;
 } | null;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '{\n  "page": *[_id == "page-digital-design"][0]{ title, intro, seoDescription },\n  "products": *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc){\n  _id,\n  title,\n  "slug": slug.current,\n  tagline,\n  excerpt\n}\n}': DIGITAL_PRODUCTS_PAGE_QUERY_RESULT;
-    '*[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  tagline,\n  excerpt,\n  figmaUrl,\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  }\n}': DIGITAL_PRODUCT_QUERY_RESULT;
+    '*[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  tagline,\n  excerpt,\n  figmaUrl,\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  },\n  caseStudy[]{ _key, "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n}': DIGITAL_PRODUCT_QUERY_RESULT;
     '*[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc).slug.current': DIGITAL_PRODUCT_SLUGS_QUERY_RESULT;
-    '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n},\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  },\n  "gallery": gallery[]{ _key,\n  _type,\n  _type == "galleryImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt, caption },\n  _type == "galleryVideo" => {\n    url,\n    caption,\n    "file": file.asset->{ url, mimeType },\n    "poster": poster{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  } },\n  "posterPdf": posterPdf.asset->{ url, originalFilename, size }\n}': EXHIBITION_QUERY_RESULT;
+    '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset) && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n},\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  },\n  "gallery": gallery[]{ _key,\n  _type,\n  _type == "galleryImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt, caption },\n  _type == "galleryVideo" => {\n    url,\n    caption,\n    "file": file.asset->{ url, mimeType },\n    "poster": poster{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  } },\n  "posterPdf": posterPdf.asset->{ url, originalFilename, size },\n  links\n}': EXHIBITION_QUERY_RESULT;
     '*[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(startDate desc).slug.current': EXHIBITION_SLUGS_QUERY_RESULT;
-    '*[_type == "homePage" && _id == "homePage"][0]{\n  hero { headline, eyebrow, intro, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n} },\n  // Statement band: text from the Bio page, button from the Selected work page.\n  "bio": *[_id == "page-bio"][0]{ title, intro },\n  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },\n  services {\n    eyebrow,\n    heading,\n    intro,\n    "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n},\n    "cta": cta{ label, href }\n  },\n  // Digital Design section entries: the first four digital products.\n  "digitalProducts": *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc)[0...4]{\n  _id,\n  title,\n  "slug": slug.current,\n  tagline,\n  excerpt\n},\n  // Publications section: text from the Publications page, names/logos in the order dragged in the Studio.\n  "publicationSection": *[_id == "page-publications"][0]{ title, homeHeading, intro },\n  "publications": *[_type == "publication" && defined(name) && defined(slug.current)] | order(orderRank asc, _createdAt desc){\n    _id,\n    name,\n    "slug": slug.current\n  },\n\n\n  // Photography section: every published project, in the order dragged in the Studio.\n  "photography": *[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n} },\n  insights { eyebrow, heading, "cta": cta{ label, href } },\n  closing[]{ heading, text, "cta": cta{ label, href } },\n  // Exhibitions section: heading from the Exhibition folder\'s page, entries featured-first then newest.\n  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },\n  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n}\n},\n  // Films section (home page "insights" block): the three newest films with a poster.\n  "latestFilms": *[_type == "film" && defined(slug.current) && defined(coverImage.asset)] | order(releaseDate desc)[0...3]{\n    _id,\n    title,\n    category,\n    excerpt,\n    releaseDate,\n    videoUrl,\n    "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n}\n  }\n}': HOME_PAGE_QUERY_RESULT;
+    '*[_type == "homePage" && _id == "homePage"][0]{\n  hero { headline, eyebrow, intro, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n} },\n  // Statement band: text from the Bio page, button from the Selected work page.\n  "bio": *[_id == "page-bio"][0]{ title, intro },\n  "selectedWork": *[_id == "page-selected-work"][0]{ "cta": cta{ label, href } },\n  services {\n    eyebrow,\n    heading,\n    intro,\n    "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n},\n    "cta": cta{ label, href }\n  },\n  // Digital Design section entries: the first four digital products.\n  "digitalProducts": *[_type == "digitalProduct" && defined(slug.current) && defined(figmaUrl)] | order(coalesce(sortOrder, 1000) asc, _createdAt desc)[0...4]{\n  _id,\n  title,\n  "slug": slug.current,\n  tagline,\n  excerpt\n},\n  // Publications section: text from the Publications page, names/logos in the order dragged in the Studio.\n  "publicationSection": *[_id == "page-publications"][0]{ title, homeHeading, intro },\n  "publications": *[_type == "publication" && defined(name) && defined(slug.current)] | order(orderRank asc, _createdAt desc){\n    _id,\n    name,\n    "slug": slug.current\n  },\n\n\n  // Photography section: every published project, in the order dragged in the Studio.\n  "photography": *[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)] | order(orderRank asc, _createdAt desc){ _id, name, quote, "slug": slug.current, caption, "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n} },\n  insights { eyebrow, heading, "cta": cta{ label, href } },\n  // Exhibitions section: heading from the Exhibition folder\'s page, entries featured-first then newest.\n  "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },\n  "exhibitions": *[_type == "exhibition" && defined(slug.current) && defined(coverImage.asset)] | order(coalesce(featured, false) desc, startDate desc)[0...5]{\n  _id,\n  title,\n  "slug": slug.current,\n  venue,\n  city,\n  startDate,\n  endDate,\n  excerpt,\n  "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n}\n},\n  // Films section (home page "insights" block): the three newest films with a poster.\n  "latestFilms": *[_type == "film" && defined(slug.current) && defined(coverImage.asset)] | order(releaseDate desc)[0...3]{\n    _id,\n    title,\n    category,\n    excerpt,\n    releaseDate,\n    videoUrl,\n    "image": coverImage{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n}\n  }\n}': HOME_PAGE_QUERY_RESULT;
     '*[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset) && slug.current == $slug][0]{\n  _id,\n  name,\n  quote,\n  "slug": slug.current,\n  caption,\n  "image": image{\n  "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt\n},\n  body[]{\n    ...,\n    _type == "mediaImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  },\n  "gallery": gallery[]{ _key,\n  _type,\n  _type == "galleryImage" => { "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt, caption },\n  _type == "galleryVideo" => {\n    url,\n    caption,\n    "file": file.asset->{ url, mimeType },\n    "poster": poster{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt }\n  } }\n}': PHOTO_COLLECTION_QUERY_RESULT;
     '*[_type == "photoCollection" && defined(name) && defined(slug.current) && defined(image.asset)] | order(orderRank asc, _createdAt desc).slug.current': PHOTO_COLLECTION_SLUGS_QUERY_RESULT;
-    '*[_type == "publication" && defined(name) && defined(slug.current) && slug.current == $slug][0]{\n  _id,\n  label,\n  subtitle,\n  name,\n  "slug": slug.current,\n  links,\n  "articles": articles[]{ _key, source, title, url }\n}': PUBLICATION_QUERY_RESULT;
+    '*[_type == "publication" && defined(name) && defined(slug.current) && slug.current == $slug][0]{\n  _id,\n  label,\n  subtitle,\n  name,\n  "slug": slug.current,\n  links,\n  "previewImage": previewImage{ "asset": asset->{ _id, url, metadata { lqip, dimensions { width, height } } },\n  crop,\n  hotspot,\n  alt },\n  "articles": articles[]{ _key, source, title, url }\n}': PUBLICATION_QUERY_RESULT;
     '*[_type == "publication" && defined(name) && defined(slug.current)] | order(orderRank asc, _createdAt desc).slug.current': PUBLICATION_SLUGS_QUERY_RESULT;
-    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  name,\n  description,\n  "navigation": navigation[enabled != false]{\n  _key, label, href, "openInNewTab": openInNewTab == true,\n  "children": children[enabled != false]{\n    _key, label, href, "openInNewTab": openInNewTab == true,\n    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }\n  }\n},\n  "primaryCta": primaryCta{ label, href },\n  "footerNavigation": footerNavigation[]{ label, href },\n  "legalLinks": legalLinks[]{ label, href },\n  "socialLinks": socialLinks[]{ platform, url },\n  contact { email, phone, address },\n  footerStatement,\n  newsletter { heading, text }\n}': SITE_SETTINGS_QUERY_RESULT;
+    '*[_type == "siteSettings" && _id == "siteSettings"][0]{\n  name,\n  description,\n  "navigation": navigation[enabled != false]{\n  _key, label, href, "openInNewTab": openInNewTab == true,\n  "children": children[enabled != false]{\n    _key, label, href, "openInNewTab": openInNewTab == true,\n    "children": children[enabled != false]{ _key, label, href, "openInNewTab": openInNewTab == true }\n  }\n},\n  "primaryCta": primaryCta{ label, href },\n  "footerNavigation": footerNavigation[]{ label, href },\n  "contactDetails": *[_type == "contactDetails" && _id == "contactDetails"][0]{\n    "lines": lines[]{ _key, text },\n    messageHeading,\n    messageText,\n    messageButton,\n    messageEmail,\n    messageSubject\n  },\n  "social": *[_type == "socialMedia" && _id == "socialMedia"][0]{ instagram, vimeo, linkedin, x, facebook },\n  footerStatement\n}': SITE_SETTINGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

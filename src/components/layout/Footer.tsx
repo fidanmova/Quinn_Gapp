@@ -1,18 +1,17 @@
 import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 
+import { Cta } from '@/components/ui/Cta';
 import { Logo } from '@/components/ui/Logo';
+import { CONTACT_ANCHOR } from '@/config/sections';
 import type { SiteSettings, SocialPlatform } from '@/types/content';
 
-import { NewsletterForm } from './NewsletterForm';
-
 const socialLabels: Record<SocialPlatform, string> = {
-  linkedin: 'LinkedIn',
   instagram: 'Instagram',
-  x: 'X',
   vimeo: 'Vimeo',
-  youtube: 'YouTube',
-  dribbble: 'Dribbble',
+  linkedin: 'LinkedIn',
+  x: 'X (Twitter)',
+  facebook: 'Facebook',
 };
 
 async function getCurrentYear() {
@@ -26,7 +25,7 @@ const linkClasses =
 
 export async function Footer({ settings }: { settings: SiteSettings }) {
   const year = await getCurrentYear();
-  const { contact, newsletter } = settings;
+  const { contact, message } = settings;
 
   return (
     <footer data-header-tone="light" className="light border-t border-divider bg-background">
@@ -56,34 +55,40 @@ export async function Footer({ settings }: { settings: SiteSettings }) {
         </nav>
 
         <div className="col-span-6 space-y-10 md:col-span-4 lg:col-span-3">
-          {contact && (
-            <address className="not-italic">
-              <h2 className="mb-5 text-label text-muted">Contact</h2>
+          {/* Target of the menu's Contact item (`#contact`). */}
+          <address id={CONTACT_ANCHOR} className="scroll-mt-28 not-italic">
+            <h2 className="mb-5 text-label text-muted">Contact</h2>
+            {contact.length > 0 && (
               <ul className="space-y-3">
-                <li>
-                  <a href={`mailto:${contact.email}`} className={linkClasses}>
-                    {contact.email}
-                  </a>
-                </li>
-                {contact.phone && (
-                  <li>
-                    <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className={linkClasses}>
-                      {contact.phone}
-                    </a>
+                {contact.map((line) => (
+                  <li key={line.id} className="whitespace-pre-line">
+                    {line.parts.map((part, index) =>
+                      part.href ? (
+                        <a
+                          key={index}
+                          href={part.href}
+                          className={linkClasses}
+                          {...(part.href.startsWith('http')
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
+                        >
+                          {part.text}
+                        </a>
+                      ) : (
+                        part.text
+                      ),
+                    )}
                   </li>
-                )}
-                {contact.address && (
-                  <li className="whitespace-pre-line text-muted">{contact.address}</li>
-                )}
+                ))}
               </ul>
-            </address>
-          )}
+            )}
+          </address>
           {settings.socialLinks.length > 0 && (
             <div>
               <h2 className="mb-5 text-label text-muted">Follow</h2>
               <ul className="flex flex-wrap gap-x-6 gap-y-3">
                 {settings.socialLinks.map((social) => (
-                  <li key={social.url}>
+                  <li key={social.platform}>
                     <a
                       href={social.url}
                       target="_blank"
@@ -100,9 +105,13 @@ export async function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="col-span-12 md:col-span-5 lg:col-span-3">
-          <h2 className="mb-3 text-label text-muted">{newsletter?.heading ?? 'Newsletter'}</h2>
-          {newsletter?.text && <p className="mb-2 text-muted">{newsletter.text}</p>}
-          <NewsletterForm />
+          <h2 className="mb-3 text-label text-muted">{message.heading}</h2>
+          {message.text && <p className="text-pretty text-muted">{message.text}</p>}
+          {message.href && (
+            <Cta href={message.href} className="mt-6">
+              {message.button}
+            </Cta>
+          )}
         </div>
       </div>
 
@@ -111,20 +120,9 @@ export async function Footer({ settings }: { settings: SiteSettings }) {
           <p>
             © {year} {settings.name}. All rights reserved.
           </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {settings.legalLinks.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkClasses}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <a href="#main" className={linkClasses}>
-                Back to top ↑
-              </a>
-            </li>
-          </ul>
+          <a href="#main" className={linkClasses}>
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>

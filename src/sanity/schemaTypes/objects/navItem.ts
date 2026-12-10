@@ -34,16 +34,16 @@ export const navItem = defineType({
       title: 'URL or path',
       type: 'string',
       description:
-        'A site path such as /exhibition, or a full URL. Optional when the item has submenu items — it then only opens its dropdown.',
+        'A site path such as /exhibition, #contact (scrolls to the footer contact), or a full URL. Optional when the item has submenu items — it then only opens its dropdown.',
       validation: (rule) =>
         rule.custom((value, context) => {
           const parent = context.parent as { children?: unknown[] } | undefined;
           if (!value) {
             return parent?.children?.length ? true : 'Add a URL, or add submenu items.';
           }
-          return /^(\/|https?:\/\/|mailto:|tel:)/.test(value)
+          return /^(\/|#|https?:\/\/|mailto:|tel:)/.test(value)
             ? true
-            : 'Start with /, https://, mailto: or tel:';
+            : 'Start with /, #, https://, mailto: or tel:';
         }),
     }),
     defineField({

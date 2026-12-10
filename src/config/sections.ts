@@ -11,6 +11,8 @@
 export const PHOTOGRAPHY_ANCHOR = 'photography';
 
 /** Home page Publications section anchor; the "Publications" menu item scrolls there. */
+/** Footer Contact block (`#contact`). */
+export const CONTACT_ANCHOR = 'contact';
 export const PUBLICATIONS_ANCHOR = 'publications';
 
 export const SITE_SECTIONS = [
@@ -25,7 +27,8 @@ export const SITE_SECTIONS = [
   // The menu scrolls to the home page Photography section (Films follows it).
   { key: 'films', title: 'Film & Photography', href: `/#${PHOTOGRAPHY_ANCHOR}`, inMenu: true },
   { key: 'bio', title: 'Bio', href: '/bio', inMenu: true },
-  { key: 'contact', title: 'Contact', href: '/contact', inMenu: true },
+  // No page: the menu scrolls to the Contact block in the footer (on every page).
+  { key: 'contact', title: 'Contact', href: `#${CONTACT_ANCHOR}`, inMenu: true },
 ] as const;
 
 export type SectionKey = (typeof SITE_SECTIONS)[number]['key'];

@@ -108,7 +108,6 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       ...filmsSection,
       items: cms.films?.length ? cms.films : filmsSection.items,
     },
-    closing: cms.closing?.length ? cms.closing : fallback.closing,
   };
 }
 
@@ -204,11 +203,5 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
         }
       : undefined,
     films: latestFilms,
-    closing: compact(
-      data.closing?.map((panel) => {
-        const cta = toLink(panel.cta);
-        return cta ? { heading: panel.heading, text: panel.text ?? undefined, cta } : undefined;
-      }),
-    ),
   };
 }

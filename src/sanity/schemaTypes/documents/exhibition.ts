@@ -25,6 +25,21 @@ export const exhibition = defineType({
   fields: [
     titleField,
     slugField,
+    defineField({
+      name: 'kind',
+      title: 'Type',
+      type: 'string',
+      description: 'Sorts it into "Exhibitions" or "Collaborations" in the Studio.',
+      options: {
+        list: [
+          { title: 'Exhibition', value: 'exhibition' },
+          { title: 'Collaboration', value: 'collaboration' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'exhibition',
+    }),
     defineField({ name: 'venue', type: 'string' }),
     defineField({ name: 'city', type: 'string' }),
     defineField({ name: 'startDate', type: 'date', validation: (rule) => rule.required() }),
@@ -45,6 +60,13 @@ export const exhibition = defineType({
     }),
     excerptField,
     bodyField,
+    defineField({
+      name: 'links',
+      type: 'array',
+      description:
+        'Optional. Paste related page links (articles, reports, videos). Each is shown on the page — inside it when the site allows (YouTube/Vimeo play there), otherwise as a card with an "Open" button.',
+      of: [defineArrayMember({ type: 'url', title: 'Link' })],
+    }),
     defineField({
       ...galleryField,
       title: 'Gallery',

@@ -61,12 +61,6 @@ export const homePage = defineType({
         'Heading and button. The films listed under it are the three newest Films (Films folder) that have a poster image.',
       fields: [...sectionHeader, defineField({ name: 'cta', type: 'link' })],
     }),
-    defineField({
-      name: 'closing',
-      type: 'array',
-      of: [{ type: 'closingPanel' }],
-      validation: (r) => r.max(2),
-    }),
   ],
   preview: { prepare: () => ({ title: 'Home page' }) },
 });

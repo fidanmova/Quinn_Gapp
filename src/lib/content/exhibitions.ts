@@ -7,7 +7,8 @@ import { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY } from '@/sanity/queries';
 import type { ExhibitionDetail } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
-import { toExhibition, toGallery, toRichText } from './map';
+import { toEmbeddedLink } from './embed';
+import { toDownload, toExhibition, toGallery, toRichText } from './map';
 import { getToday } from './today';
 
 /**
@@ -29,15 +30,9 @@ export async function getExhibition(slug: string): Promise<ExhibitionDetail | un
       return {
         ...card,
         body: toRichText(data.body),
-        posterPdf: data.posterPdf?.url
-          ? {
-              // `?dl=` makes the Sanity CDN send it as a download with this filename.
-              url: `${data.posterPdf.url}?dl=${encodeURIComponent(data.posterPdf.originalFilename ?? `${data.slug}-poster.pdf`)}`,
-              filename: data.posterPdf.originalFilename ?? `${data.slug}-poster.pdf`,
-              sizeLabel: data.posterPdf.size ? formatFileSize(data.posterPdf.size) : undefined,
-            }
-          : undefined,
+        posterPdf: toDownload(data.posterPdf, `${data.slug}-poster.pdf`),
         gallery: toGallery(data.gallery, data.title),
+        links: await Promise.all((data.links ?? []).map(toEmbeddedLink)),
       };
     }
   }
@@ -65,11 +60,4 @@ export async function getExhibitionSlugs(): Promise<string[]> {
   return [
     ...new Set([...fromSanity, ...placeholderExhibitions.map((exhibition) => exhibition.slug)]),
   ];
-}
-
-/** "1.2 MB", "340 KB". */
-function formatFileSize(bytes: number): string {
-  return bytes >= 1_000_000
-    ? `${(bytes / 1_000_000).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 }

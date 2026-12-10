@@ -1,5 +1,6 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
+import { contactDetails } from './documents/contactDetails';
 import { digitalProduct } from './documents/digitalProduct';
 import { exhibition } from './documents/exhibition';
 import { film } from './documents/film';
@@ -8,14 +9,13 @@ import { photoCollection } from './documents/photoCollection';
 import { publication } from './documents/publication';
 import { sectionPage } from './documents/sectionPage';
 import { siteSettings } from './documents/siteSettings';
-import { closingPanel } from './objects/closingPanel';
+import { socialMedia } from './documents/socialMedia';
 import { galleryImage } from './objects/galleryImage';
 import { galleryVideo } from './objects/galleryVideo';
 import { link } from './objects/link';
 import { mediaImage } from './objects/mediaImage';
 import { navItem } from './objects/navItem';
 import { richText } from './objects/richText';
-import { socialLink } from './objects/socialLink';
 
 /**
  * All Studio schema types. Convention:
@@ -29,6 +29,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   siteSettings,
   homePage,
   sectionPage,
+  contactDetails,
+  socialMedia,
   // Home page content
   // Section entries
   publication,
@@ -41,8 +43,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   mediaImage,
   navItem,
   richText,
-  socialLink,
-  closingPanel,
   galleryImage,
   galleryVideo,
 ];
@@ -51,4 +51,10 @@ export const schemaTypes: SchemaTypeDefinition[] = [
  * Types edited only as fixed documents opened from `structure.ts`: they can't be
  * created from "New document", duplicated or deleted.
  */
-export const singletonTypes = new Set(['siteSettings', 'homePage', 'sectionPage']);
+export const singletonTypes = new Set([
+  'siteSettings',
+  'homePage',
+  'sectionPage',
+  'contactDetails',
+  'socialMedia',
+]);

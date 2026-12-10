@@ -6,6 +6,7 @@ import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
 import { ImagesIcon } from '@sanity/icons/Images';
 import { MobileDeviceIcon } from '@sanity/icons/MobileDevice';
+import { ShareIcon } from '@sanity/icons/Share';
 import { UserIcon } from '@sanity/icons/User';
 import { VideoIcon } from '@sanity/icons/Video';
 import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
@@ -21,14 +22,34 @@ import { SITE_SECTIONS, sectionPageId, type SectionKey } from '../config/section
 
 type Section = (typeof SITE_SECTIONS)[number];
 
+/** New-document template for exhibitions of type "collaboration" (registered in sanity.config.ts). */
+export const COLLABORATION_TEMPLATE = 'exhibition-collaboration';
+
 /**
  * Entry collections shown inside each section folder, after its page.
  * `orderable`: a drag-and-drop list; the site uses that order (`orderRank`).
  */
-type Collection = { type: string; title: string; orderable?: boolean };
+type Collection = {
+  type: string;
+  title: string;
+  orderable?: boolean;
+  /** Only documents matching this GROQ filter; new ones start from `template`. */
+  filter?: { groq: string; template: string };
+};
 
 const sectionCollections: Partial<Record<SectionKey, Collection[]>> = {
-  exhibition: [{ type: 'exhibition', title: 'All exhibitions' }],
+  exhibition: [
+    {
+      type: 'exhibition',
+      title: 'Exhibitions',
+      filter: { groq: 'coalesce(kind, "exhibition") != "collaboration"', template: 'exhibition' },
+    },
+    {
+      type: 'exhibition',
+      title: 'Collaborations',
+      filter: { groq: 'kind == "collaboration"', template: COLLABORATION_TEMPLATE },
+    },
+  ],
   publications: [{ type: 'publication', title: 'Publications', orderable: true }],
   films: [
     { type: 'film', title: 'Films' },
@@ -68,19 +89,37 @@ const sectionFolder = (
   const page =
     section.key === 'home'
       ? fixedDocument(S, 'Home page', 'homePage', 'homePage')
-      : fixedDocument(S, `${section.title} page`, 'sectionPage', sectionPageId(section.key));
-  const collections = (sectionCollections[section.key] ?? []).map(({ type, title, orderable }) => {
-    if (orderable) {
-      return orderableDocumentListDeskItem({
-        type,
-        title,
-        icon: collectionIcons[type],
-        S,
-        context,
-      });
-    }
-    return S.documentTypeListItem(type).title(title);
-  });
+      : section.key === 'contact'
+        ? // No contact page: the footer Contact block is edited here.
+          fixedDocument(S, 'Contact details', 'contactDetails', 'contactDetails')
+        : fixedDocument(S, `${section.title} page`, 'sectionPage', sectionPageId(section.key));
+  const collections = (sectionCollections[section.key] ?? []).map(
+    ({ type, title, orderable, filter }) => {
+      if (filter) {
+        return S.listItem()
+          .title(title)
+          .id(`${type}-${title.toLowerCase()}`)
+          .schemaType(type)
+          .child(
+            S.documentTypeList(type)
+              .title(title)
+              .filter(`_type == $type && ${filter.groq}`)
+              .params({ type })
+              .initialValueTemplates([S.initialValueTemplateItem(filter.template)]),
+          );
+      }
+      if (orderable) {
+        return orderableDocumentListDeskItem({
+          type,
+          title,
+          icon: collectionIcons[type],
+          S,
+          context,
+        });
+      }
+      return S.documentTypeListItem(type).title(title);
+    },
+  );
 
   return S.listItem()
     .title(section.title)
@@ -102,6 +141,15 @@ export const structure: StructureResolver = (S, context) =>
     .title('Content')
     .items([
       ...SITE_SECTIONS.map((section) => sectionFolder(S, context, section)),
+      S.listItem()
+        .title('Social media')
+        .id('socialMedia')
+        .icon(ShareIcon)
+        .child(
+          S.list()
+            .title('Social media')
+            .items([fixedDocument(S, 'Social media links', 'socialMedia', 'socialMedia')]),
+        ),
       S.divider(),
       S.listItem()
         .title('Site settings')

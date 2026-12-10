@@ -6,10 +6,12 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { ArrowIcon } from '@/components/ui/ArrowIcon';
 import { Cta } from '@/components/ui/Cta';
 import { LinkEmbed } from '@/components/ui/LinkEmbed';
+import { MediaImage } from '@/components/ui/MediaImage';
 import { Section } from '@/components/ui/Section';
 import { PUBLICATIONS_ANCHOR } from '@/config/sections';
 import { getPublication, getPublicationSlugs } from '@/lib/content/publications';
-import type { PublishedMaterial } from '@/types/content';
+import type { Media, PublishedMaterial } from '@/types/content';
+import { cn } from '@/utils/cn';
 
 /**
  * Publication page (`/publications/<slug>`): label, line and name, then its
@@ -53,6 +55,35 @@ export default async function PublicationPage({ params }: PageProps<'/publicatio
           />
         </div>
       </Section>
+
+      {/* Uploaded image (e.g. an article screenshot), shown whole; opens the first link when there is one. */}
+      {publication.preview && (
+        <Section tone="dark" className="pb-16 md:pb-24">
+          <div className="container-page">
+            <Reveal>
+              {publication.preview.href ? (
+                <a
+                  href={publication.preview.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/card block focus-visible:outline-offset-8"
+                >
+                  <PreviewImage image={publication.preview.image} />
+                  <span className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+                    <span className="text-label text-muted">{publication.preview.host}</span>
+                    <Cta as="span" variant="text">
+                      Read the article
+                    </Cta>
+                  </span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <PreviewImage image={publication.preview.image} />
+              )}
+            </Reveal>
+          </div>
+        </Section>
+      )}
 
       {/* The links themselves, shown on the page (or as cards where a site doesn't allow it). */}
       {publication.links.length > 0 && (
@@ -128,5 +159,40 @@ function Material({ article }: { article: PublishedMaterial }) {
     </a>
   ) : (
     <div className={rowClasses}>{content}</div>
+  );
+}
+
+/**
+ * The whole image, never cropped: the frame takes the image's own proportions,
+ * at most about the screen's height (centred), so tall screenshots stay readable.
+ */
+function PreviewImage({ image }: { image: Media }) {
+  const ratio = image.width && image.height ? image.width / image.height : undefined;
+  return (
+    <span
+      className={cn(
+        'relative mx-auto block overflow-hidden border border-divider bg-surface',
+        !ratio && 'h-[85svh]',
+      )}
+      style={
+        ratio
+          ? {
+              aspectRatio: `${image.width} / ${image.height}`,
+              width: `min(100%, ${85 * ratio}svh)`,
+            }
+          : undefined
+      }
+    >
+      <MediaImage
+        media={image}
+        fit={ratio ? 'cover' : 'contain'}
+        sizes="(min-width: 1440px) 1360px, 100vw"
+        className="transition-transform duration-[1.2s] ease-out group-hover/card:scale-[1.02]"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-lime opacity-0 mix-blend-multiply transition-opacity duration-500 ease-standard group-hover/card:opacity-60"
+      />
+    </span>
   );
 }

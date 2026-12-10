@@ -10,8 +10,8 @@ import { toEmbedUrl } from '@/utils/video';
  * Decides how a pasted link is shown on the site: YouTube/Vimeo/Figma links
  * play in their own player; other pages are framed only if the site allows it
  * (no X-Frame-Options, no restrictive CSP `frame-ancestors`). Pages that refuse
- * the check fall back to their site's home page policy, and are tried when that
- * is unknown too. Blocked pages become a card that opens the page. Checked
+ * the check fall back to their site's home page policy. Blocked or unknown
+ * pages become a card that opens the page. Checked
  * server-side, cached for a day.
  */
 export async function toEmbeddedLink(url: string): Promise<EmbeddedLink> {
@@ -40,9 +40,11 @@ export async function toEmbeddedLink(url: string): Promise<EmbeddedLink> {
   // The page refused the check (e.g. 403 to automated requests): the site's own
   // policy usually applies site-wide, so ask its home page.
   const site = await framingPolicy(new URL('/', parsed));
-  if (site.policy === 'blocked') return { url, host, title: page.title };
-  // Allowed, or still unknown: try showing it; "Open in new tab" stays below the frame.
-  return { url, host, title: page.title, embedUrl: url, kind: 'page' };
+  if (site.policy === 'allowed')
+    return { url, host, title: page.title, embedUrl: url, kind: 'page' };
+  // Blocked, or still unknown (e.g. The Guardian refuses automated checks): a card,
+  // since a framed page that refuses shows only a browser error.
+  return { url, host, title: page.title };
 }
 
 type FramingCheck = { policy: 'allowed' | 'blocked' | 'unknown'; title?: string };

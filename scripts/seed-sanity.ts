@@ -42,8 +42,9 @@ const pageDefaults: Partial<Record<string, Record<string, unknown>>> = {
   },
 };
 
+// Home has its own document; Contact has no page (footer block, `contactDetails`).
 const sectionPages = SITE_SECTIONS.flatMap((section) =>
-  section.key === 'home'
+  section.key === 'home' || section.key === 'contact'
     ? []
     : [
         {

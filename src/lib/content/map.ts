@@ -5,6 +5,7 @@ import type { EXHIBITION_QUERY_RESULT, HOME_PAGE_QUERY_RESULT } from '@/sanity/t
 import type {
   DigitalProduct,
   Exhibition,
+  FileDownload,
   GalleryItem,
   Link,
   Media,
@@ -150,6 +151,28 @@ export function toGallery(items: SanityGallery | null | undefined, title: string
       };
     }),
   );
+}
+
+/** A downloadable file (PDF): CDN URL that downloads with its filename, plus a size label. */
+export function toDownload(
+  asset: { url: string; originalFilename: string | null; size: number | null } | null | undefined,
+  fallbackName: string,
+): FileDownload | undefined {
+  if (!asset?.url) return undefined;
+  const filename = asset.originalFilename ?? fallbackName;
+  return {
+    // `?dl=` makes the Sanity CDN send it as a download with this filename.
+    url: `${asset.url}?dl=${encodeURIComponent(filename)}`,
+    filename,
+    sizeLabel: asset.size ? formatFileSize(asset.size) : undefined,
+  };
+}
+
+/** "1.2 MB", "340 KB". */
+function formatFileSize(bytes: number): string {
+  return bytes >= 1_000_000
+    ? `${(bytes / 1_000_000).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 }
 
 /** Drops `undefined` entries left by mappers that skip incomplete documents. */

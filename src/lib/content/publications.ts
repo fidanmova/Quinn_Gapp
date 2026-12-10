@@ -6,6 +6,7 @@ import { PUBLICATION_QUERY, PUBLICATION_SLUGS_QUERY } from '@/sanity/queries';
 import type { PublicationDetail } from '@/types/content';
 
 import { toEmbeddedLink } from './embed';
+import { toMedia } from './map';
 
 /** Publication pages, from Sanity only. */
 export async function getPublication(slug: string): Promise<PublicationDetail | undefined> {
@@ -17,16 +18,25 @@ export async function getPublication(slug: string): Promise<PublicationDetail | 
     stega: false,
   });
   if (!data) return undefined;
+
+  // Links saved in the earlier label + URL format are skipped until re-entered as plain links.
+  const urls = (data.links ?? []).filter((link) => typeof link === 'string');
+  const [firstLink, ...otherLinks] = urls;
+  const image = toMedia(data.previewImage);
+  const previewImage = image && { ...image, alt: image.alt || `${data.name}, article preview` };
+
   return {
     id: data._id,
     label: data.label?.trim() || undefined,
     subtitle: data.subtitle?.trim() || undefined,
     name: data.name,
     slug: data.slug,
-    // Links saved in the earlier label + URL format are skipped until re-entered as plain links.
-    links: await Promise.all(
-      (data.links ?? []).filter((link) => typeof link === 'string').map(toEmbeddedLink),
-    ),
+    preview: previewImage && {
+      image: previewImage,
+      href: firstLink,
+      host: firstLink ? hostOf(firstLink) : undefined,
+    },
+    links: await Promise.all((previewImage ? otherLinks : urls).map(toEmbeddedLink)),
     articles: (data.articles ?? []).map((article) => ({
       id: article._key,
       source: article.source?.trim() || undefined,
@@ -45,4 +55,13 @@ export async function getPublicationSlugs(): Promise<string[]> {
     stega: false,
   });
   return data ?? [];
+}
+
+/** "stern.de" from a URL. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
 }

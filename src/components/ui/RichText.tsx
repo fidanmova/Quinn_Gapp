@@ -40,14 +40,20 @@ const components: PortableTextComponents = {
     },
   },
   types: {
-    richTextImage: ({ value }: { value: RichTextImage }) => (
+    // Shown whole, at the image's own ratio (3:2 when the size is unknown).
+    richTextImage: ({ value: { media } }: { value: RichTextImage }) => (
       <figure className="my-12">
-        <div className="relative aspect-[3/2]">
-          <MediaImage media={value.media} sizes="(min-width: 900px) 720px, 100vw" />
+        <div
+          className={cn('relative', !(media.width && media.height) && 'aspect-[3/2]')}
+          style={
+            media.width && media.height
+              ? { aspectRatio: `${media.width} / ${media.height}` }
+              : undefined
+          }
+        >
+          <MediaImage media={media} sizes="(min-width: 1100px) 1024px, 100vw" />
         </div>
-        {value.media.alt && (
-          <figcaption className="mt-3 text-sm text-muted">{value.media.alt}</figcaption>
-        )}
+        {media.alt && <figcaption className="mt-3 text-sm text-muted">{media.alt}</figcaption>}
       </figure>
     ),
   },
@@ -56,7 +62,12 @@ const components: PortableTextComponents = {
 /** Editorial long-form text from Sanity (`richText` fields). */
 export function RichText({ value, className }: { value: RichTextContent; className?: string }) {
   return (
-    <div className={cn('space-y-6 text-body [&_p]:whitespace-pre-line', className)}>
+    <div
+      className={cn(
+        'space-y-6 text-body [&_p]:whitespace-pre-line [&>:first-child]:mt-0',
+        className,
+      )}
+    >
       <PortableText value={value} components={components} />
     </div>
   );

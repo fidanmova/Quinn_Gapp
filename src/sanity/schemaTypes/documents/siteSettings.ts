@@ -2,7 +2,7 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 import { initialNavigationDocuments } from '../../../content/placeholder/navigation';
 
-/** Singleton: global navigation, contact details and footer content. */
+/** Singleton: global navigation and footer content (contact and social media have their own documents). */
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site settings',
@@ -57,32 +57,6 @@ export const siteSettings = defineType({
       type: 'array',
       of: [{ type: 'link' }],
       group: 'footer',
-    }),
-    defineField({ name: 'legalLinks', type: 'array', of: [{ type: 'link' }], group: 'footer' }),
-    defineField({
-      name: 'socialLinks',
-      type: 'array',
-      of: [{ type: 'socialLink' }],
-      group: 'footer',
-    }),
-    defineField({
-      name: 'contact',
-      type: 'object',
-      group: 'footer',
-      fields: [
-        defineField({ name: 'email', type: 'string', validation: (r) => r.required().email() }),
-        defineField({ name: 'phone', type: 'string' }),
-        defineField({ name: 'address', type: 'text', rows: 3 }),
-      ],
-    }),
-    defineField({
-      name: 'newsletter',
-      type: 'object',
-      group: 'footer',
-      fields: [
-        defineField({ name: 'heading', type: 'string' }),
-        defineField({ name: 'text', type: 'string' }),
-      ],
     }),
   ],
   preview: { prepare: () => ({ title: 'Site settings' }) },

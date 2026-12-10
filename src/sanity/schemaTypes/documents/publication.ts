@@ -51,6 +51,13 @@ export const publication = defineType({
       of: [defineArrayMember({ type: 'url', title: 'Link' })],
     }),
     defineField({
+      name: 'previewImage',
+      title: 'Preview image',
+      type: 'mediaImage',
+      description:
+        'Optional, for any publication — e.g. when its link cannot be shown on the page (stern, The Guardian). Upload a screenshot or scan of the article: it is shown whole, and clicking it opens the first link (if there is one) instead of showing that link.',
+    }),
+    defineField({
       name: 'articles',
       title: 'Published materials',
       type: 'array',

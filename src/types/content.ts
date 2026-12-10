@@ -41,12 +41,15 @@ export type NavItem = {
 /** Ordered top-level items; order is the order editors set in the Studio. */
 export type NavigationTree = NavItem[];
 
-export type SocialPlatform = 'linkedin' | 'instagram' | 'x' | 'vimeo' | 'youtube' | 'dribbble';
+export type SocialPlatform = 'instagram' | 'vimeo' | 'linkedin' | 'x' | 'facebook';
 
 export type SocialLink = {
   platform: SocialPlatform;
   url: string;
 };
+
+/** A footer contact line, split so emails, phone numbers and links in it are clickable. */
+export type ContactLine = { id: string; parts: { text: string; href?: string }[] };
 
 /** Derived from the exhibition dates relative to today. */
 export type ExhibitionStatus = 'current' | 'upcoming' | 'past';
@@ -90,12 +93,17 @@ export type GalleryItem =
       poster?: Media;
     };
 
+/** A file visitors can download (e.g. a PDF). */
+export type FileDownload = { url: string; filename: string; sizeLabel?: string };
+
 /** Exhibition page: card data plus the long-form content. */
 export type ExhibitionDetail = Exhibition & {
   body: RichTextContent;
   gallery: GalleryItem[];
   /** Downloadable poster, when one is uploaded. */
-  posterPdf?: { url: string; filename: string; sizeLabel?: string };
+  posterPdf?: FileDownload;
+  /** Related links, shown on the page (embedded or as cards). */
+  links?: EmbeddedLink[];
 };
 
 /** A digital design project (Figma prototype), as listed. */
@@ -116,7 +124,10 @@ export type DigitalProductDetail = DigitalProduct & {
   figmaUrl: string;
   /** Figma's embed player URL; undefined if the link isn't a supported Figma URL. */
   embedUrl?: string;
+  /** Case study (rich text), shown under the prototype. */
   body: RichTextContent;
+  /** Case study pages (images), shown whole one after another. */
+  caseStudy: Media[];
 };
 
 /** A name in the home page Publications section. */
@@ -160,6 +171,9 @@ export type PublicationDetail = {
   subtitle?: string;
   name: string;
   slug: string;
+  /** Uploaded image (e.g. a screenshot of the article); opens the first link when there is one. */
+  preview?: { image: Media; href?: string; host?: string };
+  /** The links shown on the page (without the one the preview opens). */
   links: EmbeddedLink[];
   articles: PublishedMaterial[];
 };
@@ -204,17 +218,16 @@ export type SiteSettings = {
   navigation: NavigationTree;
   primaryCta?: Link;
   footerNavigation: Link[];
-  legalLinks: Link[];
   socialLinks: SocialLink[];
-  contact?: {
-    email: string;
-    phone?: string;
-    address?: string;
-  };
+  /** Footer contact lines (free text); `href` when the line is an email, phone or link. */
+  contact: ContactLine[];
   footerStatement?: string;
-  newsletter?: {
-    heading?: string;
+  /** Footer "Send a message" box; the button is a mailto: link (hidden without an email). */
+  message: {
+    heading: string;
     text?: string;
+    button: string;
+    href?: string;
   };
 };
 
@@ -267,9 +280,4 @@ export type HomePage = {
     items: Insight[];
     cta?: Link;
   };
-  closing?: {
-    heading: string;
-    text?: string;
-    cta: Link;
-  }[];
 };

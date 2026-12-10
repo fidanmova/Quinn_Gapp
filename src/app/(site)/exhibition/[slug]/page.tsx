@@ -6,6 +6,7 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { EXHIBITIONS_ANCHOR, ExhibitionLabel } from '@/components/sections/Exhibitions';
 import { Cta } from '@/components/ui/Cta';
 import { GalleryCarousel } from '@/components/ui/GalleryCarousel';
+import { LinkEmbed } from '@/components/ui/LinkEmbed';
 import { RichText } from '@/components/ui/RichText';
 import { Section } from '@/components/ui/Section';
 import { getExhibition, getExhibitionSlugs } from '@/lib/content/exhibitions';
@@ -81,6 +82,24 @@ export default async function ExhibitionPage({ params }: PageProps<'/exhibition/
                 <RichText value={exhibition.body} />
               </Reveal>
             )}
+          </div>
+        </Section>
+      )}
+
+      {/* Related links, shown on the page (or as cards where a site doesn't allow it). */}
+      {exhibition.links && exhibition.links.length > 0 && (
+        <Section tone="dark" aria-labelledby="exhibition-links" className="pt-16 md:pt-24">
+          <div className="container-page">
+            <h2 id="exhibition-links" className="mb-6 text-label md:mb-8">
+              Links
+            </h2>
+            <div className="flex flex-col gap-12 md:gap-16">
+              {exhibition.links.map((link, index) => (
+                <Reveal key={`${index}-${link.url}`}>
+                  <LinkEmbed link={link} title={`${exhibition.title}, link ${index + 1}`} />
+                </Reveal>
+              ))}
+            </div>
           </div>
         </Section>
       )}
