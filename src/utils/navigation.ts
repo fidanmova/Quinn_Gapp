@@ -5,8 +5,11 @@ const isExternal = (href: string) => /^[a-z][a-z\d+.-]*:/i.test(href);
 /** True when `href` is the current page or one of its descendants. Home matches only itself. */
 export function isActivePath(pathname: string, href: string | undefined): boolean {
   if (!href || isExternal(href)) return false;
-  // Home-page anchors (`/#exhibition`) are active on the matching detail pages (`/exhibition/…`).
-  if (href.startsWith('/#')) return pathname.startsWith(`/${href.slice(2)}/`);
+  // Home-page anchors (`/#exhibition`) are active on the matching pages (`/exhibition`, `/exhibition/…`).
+  if (href.startsWith('/#')) {
+    const page = `/${href.slice(2)}`;
+    return pathname === page || pathname.startsWith(`${page}/`);
+  }
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
 }

@@ -1,14 +1,14 @@
 import 'server-only';
 
-import { placeholderExhibitions } from '@/content/placeholder';
+import { placeholderExhibitions, placeholderExhibitionsSection } from '@/content/placeholder';
 import { isSanityConfigured } from '@/sanity/env';
 import { cachedSanity } from '@/sanity/lib/live';
-import { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY } from '@/sanity/queries';
-import type { ExhibitionDetail } from '@/types/content';
+import { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY, EXHIBITIONS_PAGE_QUERY } from '@/sanity/queries';
+import type { ExhibitionDetail, ExhibitionsPage } from '@/types/content';
 import { exhibitionStatus } from '@/utils/exhibition';
 
 import { toEmbeddedLink } from './embed';
-import { toDownload, toExhibition, toGallery, toRichText } from './map';
+import { compact, toDownload, toExhibition, toGallery, toRichText } from './map';
 import { getToday } from './today';
 
 /**
@@ -60,4 +60,35 @@ export async function getExhibitionSlugs(): Promise<string[]> {
   return [
     ...new Set([...fromSanity, ...placeholderExhibitions.map((exhibition) => exhibition.slug)]),
   ];
+}
+
+/**
+ * All exhibitions page: heading/intro as on the home page section; every
+ * exhibition newest first (placeholders until any are published).
+ */
+export async function getExhibitionsPage(): Promise<ExhibitionsPage> {
+  const today = await getToday();
+  const data = isSanityConfigured
+    ? (
+        await cachedSanity({
+          query: EXHIBITIONS_PAGE_QUERY,
+          perspective: 'published',
+          stega: false,
+        })
+      ).data
+    : undefined;
+  const exhibitions = compact(
+    data?.exhibitions.map((exhibition) => toExhibition(exhibition, today)),
+  );
+
+  return {
+    heading: data?.page?.title || placeholderExhibitionsSection.heading,
+    intro: data?.page?.intro || placeholderExhibitionsSection.intro,
+    exhibitions: exhibitions.length
+      ? exhibitions
+      : placeholderExhibitions.map((exhibition) => ({
+          ...exhibition,
+          status: exhibitionStatus(exhibition.startDate, exhibition.endDate, today),
+        })),
+  };
 }

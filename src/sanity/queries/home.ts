@@ -1,5 +1,7 @@
 import { defineQuery } from 'next-sanity';
 
+import { HOME_EXHIBITION_COUNT } from '../../config/sections';
+
 import {
   DIGITAL_PRODUCT_CARD_FRAGMENT,
   DIGITAL_PRODUCT_FILTER,
@@ -40,7 +42,8 @@ export const HOME_PAGE_QUERY = defineQuery(`*[_type == "homePage" && _id == "hom
   insights { eyebrow, heading, "cta": cta${LINK_FRAGMENT} },
   // Exhibitions section: heading from the Exhibition folder's page, entries featured-first then newest.
   "exhibitionSection": *[_id == "page-exhibition"][0]{ title, intro },
-  "exhibitions": *[${EXHIBITION_FILTER}] | order(coalesce(featured, false) desc, startDate desc)[0...5]${EXHIBITION_CARD_FRAGMENT},
+  "exhibitions": *[${EXHIBITION_FILTER}] | order(coalesce(featured, false) desc, startDate desc)[0...${HOME_EXHIBITION_COUNT}]${EXHIBITION_CARD_FRAGMENT},
+  "exhibitionTotal": count(*[${EXHIBITION_FILTER}]),
   // Films section (home page "insights" block): the three newest films with a poster.
   "latestFilms": *[_type == "film" && defined(slug.current) && defined(coverImage.asset)] | order(releaseDate desc)[0...3]{
     _id,

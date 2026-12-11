@@ -51,6 +51,9 @@ export type SocialLink = {
 /** A footer contact line, split so emails, phone numbers and links in it are clickable. */
 export type ContactLine = { id: string; parts: { text: string; href?: string }[] };
 
+/** All exhibitions page (`/exhibition`). */
+export type ExhibitionsPage = { heading: string; intro?: string; exhibitions: Exhibition[] };
+
 /** Derived from the exhibition dates relative to today. */
 export type ExhibitionStatus = 'current' | 'upcoming' | 'past';
 
@@ -256,6 +259,8 @@ export type HomePage = {
     intro?: string;
     lead: Exhibition;
     items: Exhibition[];
+    /** `/exhibition`, when there are more exhibitions than the home page shows. */
+    allHref?: string;
   };
   services?: {
     eyebrow?: string;

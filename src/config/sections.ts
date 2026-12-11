@@ -11,6 +11,12 @@
 export const PHOTOGRAPHY_ANCHOR = 'photography';
 
 /** Home page Publications section anchor; the "Publications" menu item scrolls there. */
+/** Exhibitions shown on the home page; the rest are on /exhibition ("See all exhibitions"). */
+export const HOME_EXHIBITION_COUNT = 3;
+
+/** Page listing every exhibition and collaboration. */
+export const EXHIBITIONS_PAGE_HREF = '/exhibition';
+
 /** Footer Contact block (`#contact`). */
 export const CONTACT_ANCHOR = 'contact';
 export const PUBLICATIONS_ANCHOR = 'publications';

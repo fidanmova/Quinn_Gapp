@@ -3,12 +3,13 @@ import { notFound } from 'next/navigation';
 
 import { Reveal } from '@/components/animations/Reveal';
 import { TextReveal } from '@/components/animations/TextReveal';
-import { EXHIBITIONS_ANCHOR, ExhibitionLabel } from '@/components/sections/Exhibitions';
+import { ExhibitionLabel } from '@/components/sections/Exhibitions';
 import { Cta } from '@/components/ui/Cta';
 import { GalleryCarousel } from '@/components/ui/GalleryCarousel';
 import { LinkEmbed } from '@/components/ui/LinkEmbed';
 import { RichText } from '@/components/ui/RichText';
 import { Section } from '@/components/ui/Section';
+import { EXHIBITIONS_PAGE_HREF } from '@/config/sections';
 import { getExhibition, getExhibitionSlugs } from '@/lib/content/exhibitions';
 import { formatDateRange } from '@/utils/exhibition';
 
@@ -121,7 +122,7 @@ export default async function ExhibitionPage({ params }: PageProps<'/exhibition/
           }
         >
           <div className="border-t border-divider pt-10">
-            <Cta href={`/#${EXHIBITIONS_ANCHOR}`} variant="text">
+            <Cta href={EXHIBITIONS_PAGE_HREF} variant="text">
               All exhibitions
             </Cta>
           </div>

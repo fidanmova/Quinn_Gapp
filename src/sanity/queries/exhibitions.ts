@@ -1,6 +1,12 @@
 import { defineQuery } from 'next-sanity';
 
-import { EXHIBITION_FILTER, GALLERY_FIELDS, IMAGE_FIELDS, IMAGE_FRAGMENT } from './fragments';
+import {
+  EXHIBITION_CARD_FRAGMENT,
+  EXHIBITION_FILTER,
+  GALLERY_FIELDS,
+  IMAGE_FIELDS,
+  IMAGE_FRAGMENT,
+} from './fragments';
 
 export const EXHIBITION_QUERY = defineQuery(`*[${EXHIBITION_FILTER} && slug.current == $slug][0]{
   _id,
@@ -24,3 +30,9 @@ export const EXHIBITION_QUERY = defineQuery(`*[${EXHIBITION_FILTER} && slug.curr
 export const EXHIBITION_SLUGS_QUERY = defineQuery(
   `*[${EXHIBITION_FILTER}] | order(startDate desc).slug.current`,
 );
+
+/** /exhibition: heading from the Exhibition folder's page, then every exhibition, newest first. */
+export const EXHIBITIONS_PAGE_QUERY = defineQuery(`{
+  "page": *[_id == "page-exhibition"][0]{ title, intro },
+  "exhibitions": *[${EXHIBITION_FILTER}] | order(startDate desc)${EXHIBITION_CARD_FRAGMENT}
+}`);

@@ -15,7 +15,7 @@ export {
   DIGITAL_PRODUCT_SLUGS_QUERY,
   DIGITAL_PRODUCTS_PAGE_QUERY,
 } from './digitalProducts';
-export { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY } from './exhibitions';
+export { EXHIBITION_QUERY, EXHIBITION_SLUGS_QUERY, EXHIBITIONS_PAGE_QUERY } from './exhibitions';
 export { HOME_PAGE_QUERY } from './home';
 export { PHOTO_COLLECTION_QUERY, PHOTO_COLLECTION_SLUGS_QUERY } from './photography';
 export { PUBLICATION_QUERY, PUBLICATION_SLUGS_QUERY } from './publications';

@@ -138,6 +138,12 @@ export function Exhibitions({ exhibitions }: ExhibitionsProps) {
             ))}
           </div>
         )}
+
+        {exhibitions.allHref && (
+          <Reveal className="mt-16 border-t border-divider pt-10 md:mt-24">
+            <Cta href={exhibitions.allHref}>See all exhibitions</Cta>
+          </Reveal>
+        )}
       </div>
     </Section>
   );

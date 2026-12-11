@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { EXHIBITIONS_PAGE_HREF, HOME_EXHIBITION_COUNT } from '@/config/sections';
+
 import {
   placeholderExhibitions,
   placeholderExhibitionsSection,
@@ -47,6 +49,8 @@ type CmsHomePage = Partial<
   /** Heading/intro (Exhibition page) and entries fall back independently. */
   exhibitionsHeader?: { heading?: string; intro?: string };
   exhibitionEntries?: Exhibition[];
+  /** How many exhibitions exist in Sanity (the home page shows the first few). */
+  exhibitionTotal?: number;
   /** Section text (home page) and its entries (digital products) fall back independently. */
   services?: Omit<NonNullable<HomePage['services']>, 'items'>;
   digitalProducts?: DigitalProduct[];
@@ -60,12 +64,14 @@ type CmsHomePage = Partial<
 
 function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
   const fallback = placeholderHomePage;
-  const [lead, ...items] = cms.exhibitionEntries?.length
-    ? cms.exhibitionEntries
+  const fromCms = Boolean(cms.exhibitionEntries?.length);
+  const [lead, ...items] = fromCms
+    ? (cms.exhibitionEntries ?? [])
     : placeholderExhibitions.map((exhibition) => ({
         ...exhibition,
         status: exhibitionStatus(exhibition.startDate, exhibition.endDate, today),
       }));
+  const exhibitionTotal = fromCms ? (cms.exhibitionTotal ?? 0) : placeholderExhibitions.length;
 
   const services = cms.services ?? fallback.services;
   // Films section: heading/button from the home page, entries from film documents.
@@ -90,7 +96,8 @@ function withPlaceholderFallback(cms: CmsHomePage, today: string): HomePage {
       heading: cms.exhibitionsHeader?.heading || placeholderExhibitionsSection.heading,
       intro: cms.exhibitionsHeader?.intro || placeholderExhibitionsSection.intro,
       lead,
-      items: items.slice(0, 4),
+      items: items.slice(0, HOME_EXHIBITION_COUNT - 1),
+      allHref: exhibitionTotal > HOME_EXHIBITION_COUNT ? EXHIBITIONS_PAGE_HREF : undefined,
     },
     services: services && {
       ...services,
@@ -153,6 +160,7 @@ function fromSanity(data: SanityHomePage, today: string): CmsHomePage {
         }
       : undefined,
     digitalProducts: data.digitalProducts.map(toDigitalProduct),
+    exhibitionTotal: data.exhibitionTotal,
     exhibitionEntries: compact(
       data.exhibitions.map((exhibition) => toExhibition(exhibition, today)),
     ),
